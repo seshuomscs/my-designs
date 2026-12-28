@@ -26,6 +26,9 @@ Open `static/platform-studio/index.html` in a browser.
 ## Machines with animations switched off
 Many office computers have this. There, Enter plays everything, and a second choice, Enter without movement, shows still screens. The page remembers the choice, and it can be changed from the airfield.
 
+## Loading
+The opening screen waits while the 3D scenes are prepared, and the line fills as it goes. Enter appears when everything is ready, so the flight does not stutter. It also measures how fast the machine is and picks the 3D quality to suit. The words stay sharp either way.
+
 ## Is it fast enough?
 Add `?speed` to the address, for example `/platform-studio?speed`. A small label shows how many times a second the picture is drawn, and by which graphics card. 30 or more looks smooth. Below about 15 looks slow.
 

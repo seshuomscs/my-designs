@@ -136,6 +136,7 @@
       (0, import_react3.createElement)("img", { src: window.PS_AT + "images/from-the-top.jpg", alt: "", style: { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: $v.homeP } }),
       (0, import_react3.createElement)("img", { src: window.PS_AT + "images/airfield.jpg", alt: "", style: { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: $v.gateP } }),
       (0, import_react3.createElement)("canvas", { ref: $v.cv, "aria-hidden": "true", style: { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", opacity: $v.cvO, transition: "opacity .8s" } }),
+      (0, import_react3.createElement)("canvas", { ref: $v.ink, "aria-hidden": "true", style: { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", opacity: $v.cvO, pointerEvents: "none" } }),
       (0, import_react3.createElement)("div", { ref: $v.mist, "aria-hidden": "true", style: { position: "absolute", inset: "0", background: "#a99da8", opacity: "0", pointerEvents: "none" } }),
       ($v.fnl || []).map((g, $i) => (0, import_react3.createElement)(import_react3.Fragment, { key: $i }, (0, import_react3.createElement)(
         "button",
@@ -1214,9 +1215,10 @@
           (0, import_react3.createElement)(
             "svg",
             { className: "mk", width: "300", height: "96", viewBox: "0 0 300 96", fill: "none", "aria-hidden": "true" },
-            (0, import_react3.createElement)("path", { className: "mkl", d: "M8 78C76 78 78 22 150 28S232 90 292 26", pathLength: "1", stroke: "#8cc6ff", strokeWidth: "2.500", strokeLinecap: "round", strokeDasharray: "1" })
+            (0, import_react3.createElement)("path", { d: "M8 78C76 78 78 22 150 28S232 90 292 26", stroke: "#1c3d6e", strokeWidth: "2.500", strokeLinecap: "round" }),
+            (0, import_react3.createElement)("path", { className: "mkl", d: "M8 78C76 78 78 22 150 28S232 90 292 26", pathLength: "1", stroke: "#8cc6ff", strokeWidth: "2.500", strokeLinecap: "round", strokeDasharray: "1", style: { strokeDashoffset: $v.loadW } })
           ),
-          (0, import_react3.createElement)("span", { className: "mks", "aria-hidden": "true" }),
+          (0, import_react3.createElement)("span", { className: "mks", "aria-hidden": "true", style: { offsetDistance: $v.loadAt } }),
           (0, import_react3.createElement)(
             "h1",
             { className: "serif dkt", style: { margin: "18px 0 0", fontSize: "clamp(44px, 5vw, 72px)", lineHeight: "1", fontWeight: "400" } },
@@ -1227,30 +1229,39 @@
             { className: "dks", style: { margin: "16px 0 0", fontSize: "20px", lineHeight: "1.4", color: "#b9cfec" } },
             $v.darkSay
           ),
-          $v.firstTime ? (0, import_react3.createElement)(
+          (0, import_react3.createElement)(
             "div",
-            { className: "dkb", style: { marginTop: "44px", display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" } },
-            (0, import_react3.createElement)(
-              "button",
-              { className: "solid", onClick: $v.goIn, style: { minHeight: "58px", padding: "0 46px", border: "0", borderRadius: "29px", background: "#ffffff", color: "#0a2348", fontSize: "19px", fontWeight: "600" } },
-              "Enter"
-            ),
-            (0, import_react3.createElement)(
-              "button",
-              { className: "quiet", onClick: $v.goInSound, style: { minHeight: "46px", padding: "0 14px", border: "0", background: "none", color: "#d5e4f8", fontSize: "16px", display: "flex", alignItems: "center", gap: "9px" } },
+            { className: "dkw", style: { marginTop: "44px", minHeight: "162px" } },
+            $v.loading ? (0, import_react3.createElement)(
+              "p",
+              { className: "dkl", role: "status", style: { margin: "0", paddingTop: "16px", fontSize: "16px", color: "#8fb0d8" } },
+              "Getting your flight ready"
+            ) : null,
+            $v.firstTime ? (0, import_react3.createElement)(
+              "div",
+              { className: "dkb", style: { display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" } },
               (0, import_react3.createElement)(
-                "svg",
-                { width: "18", height: "18", viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: "1.800", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
-                (0, import_react3.createElement)("path", { d: "M3 8v4h3l4 3.500v-11L6 8zM13 7.500a4 4 0 0 1 0 5M15.500 5a7.500 7.500 0 0 1 0 10" })
+                "button",
+                { className: "solid", onClick: $v.goIn, style: { minHeight: "58px", padding: "0 46px", border: "0", borderRadius: "29px", background: "#ffffff", color: "#0a2348", fontSize: "19px", fontWeight: "600" } },
+                "Enter"
               ),
-              "Enter with sound"
-            ),
-            $v.asks ? (0, import_react3.createElement)(
-              "button",
-              { className: "quiet", onClick: $v.goInCalm, style: { minHeight: "46px", padding: "0 14px", border: "0", background: "none", color: "#d5e4f8", fontSize: "16px" } },
-              "Enter without movement"
+              (0, import_react3.createElement)(
+                "button",
+                { className: "quiet", onClick: $v.goInSound, style: { minHeight: "46px", padding: "0 14px", border: "0", background: "none", color: "#d5e4f8", fontSize: "16px", display: "flex", alignItems: "center", gap: "9px" } },
+                (0, import_react3.createElement)(
+                  "svg",
+                  { width: "18", height: "18", viewBox: "0 0 20 20", fill: "none", stroke: "currentColor", strokeWidth: "1.800", strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" },
+                  (0, import_react3.createElement)("path", { d: "M3 8v4h3l4 3.500v-11L6 8zM13 7.500a4 4 0 0 1 0 5M15.500 5a7.500 7.500 0 0 1 0 10" })
+                ),
+                "Enter with sound"
+              ),
+              $v.asks ? (0, import_react3.createElement)(
+                "button",
+                { className: "quiet", onClick: $v.goInCalm, style: { minHeight: "46px", padding: "0 14px", border: "0", background: "none", color: "#d5e4f8", fontSize: "16px" } },
+                "Enter without movement"
+              ) : null
             ) : null
-          ) : null
+          )
         )
       ) : null,
       (0, import_react3.createElement)(
@@ -1362,9 +1373,12 @@
       this.move = store.get("motion");
       this.D = window.SKY || { functions: [], systems: [], route: [], links: [], sub: {} };
       const last = store.get("last");
-      this.state = { view: "dark", veh: "jet", gone: false, cnt: 0, snd: false, hv: null, late: false, mark: 0, fn: null, sys: null, sub: null, card: 0, menu: false, q: "", set: {}, code: false, live: false, off: false, step: -1, name: null, naming: false, note: null, st: null, mx: "50%", my: "50%", w: 0, h: 0, pick: null, trace: -1, playing: false, low: false, flown: store.get("flown") === "1" && !(this.asks() && !store.get("motion")), motion: store.get("motion"), last: this.D.systems.some((s) => s.id === last) ? last : null };
+      this.state = { view: "dark", load: 0.08, ready: false, veh: "jet", gone: false, cnt: 0, snd: false, hv: null, late: false, mark: 0, fn: null, sys: null, sub: null, card: 0, menu: false, q: "", set: {}, code: false, live: false, off: false, step: -1, name: null, naming: false, note: null, st: null, mx: "50%", my: "50%", w: 0, h: 0, pick: null, trace: -1, playing: false, low: false, flown: store.get("flown") === "1" && !(this.asks() && !store.get("motion")), motion: store.get("motion"), last: this.D.systems.some((s) => s.id === last) ? last : null };
       this.cv = (e) => {
         this.canvas = e;
+      };
+      this.ink = (e) => {
+        this.inkEl = e;
       };
       this.root = (e) => {
         this.rootEl = e;
@@ -1478,7 +1492,7 @@
         if (!window.Lookdown3D || !this.canvas) {
           if (n++ < 100) this.wait = setTimeout(start2, 100);
           else {
-            this.setState({ off: true });
+            this.setState({ off: true, load: 1, ready: true });
             if (this.state.view === "dark" && this.state.flown) this.auto();
           }
           return;
@@ -1487,6 +1501,7 @@
           const D = this.D;
           this.w = window.Lookdown3D.mount(this.canvas, {
             calm: () => this.still(),
+            ink: this.inkEl,
             systems: D.systems,
             functions: D.functions,
             route: D.route,
@@ -1528,7 +1543,7 @@
             mist: (o, r) => {
               if (this.mistEl) {
                 this.mistEl.style.opacity = o.toFixed(3);
-                this.mistEl.style.background = r === "dark" ? "#01030b" : r === "day" ? "#4d6690" : "#a99da8";
+                this.mistEl.style.background = r === "dark" ? "#01030b" : r === "day" ? "linear-gradient(to bottom, #3c5a90, #5b74a0 55%, #8a8fae)" : "linear-gradient(to bottom, #6f82ad, #9a95ab 48%, #c09a8b 78%, #a98a88)";
               }
             },
             alt: (a) => {
@@ -1537,8 +1552,17 @@
           });
           this.setState({ live: true });
           const S = this.state;
+          if (S.view === "dark") {
+            this.w.warm((p) => {
+              if (this.gone2) return;
+              if (p >= 1) this.setState({ load: 1, ready: true }, () => {
+                if (this.state.view === "dark" && this.state.flown) this.auto();
+              });
+              else this.setState({ load: p });
+            });
+            return;
+          }
           if (S.view === "apron") this.w.enter();
-          if (S.view === "dark" && S.flown) this.auto();
           if (S.view === "map") this.w.go({ lvl: 1, fn: S.fn });
           if (S.view === "sys") {
             this.w.go({ lvl: 1, sys: S.sys, snap: true });
@@ -1546,15 +1570,26 @@
           }
         } catch (e) {
           this.w = null;
-          this.setState({ off: true });
+          this.setState({ off: true, load: 1, ready: true });
           if (this.state.view === "dark" && this.state.flown) this.auto();
           console.warn("3D is off:", e && e.message);
         }
       };
-      start2();
+      const soon = (f) => {
+        let done = false;
+        const go = () => {
+          if (!done) {
+            done = true;
+            f();
+          }
+        };
+        requestAnimationFrame(() => setTimeout(go, 30));
+        setTimeout(go, 400);
+      };
+      soon(start2);
     }
     componentWillUnmount() {
-      this.gone = true;
+      this.gone = this.gone2 = true;
       [this.wait, this.t1, this.t2, this.t3, this.t4, this.t5, this.t6, this.t7].forEach(clearTimeout);
       this.noise("off");
       if (this.ro) this.ro.disconnect();
@@ -2087,6 +2122,7 @@
       });
       return {
         cv: this.cv,
+        ink: this.ink,
         root: this.root,
         mist: this.mist,
         needle: this.needle,
@@ -2102,7 +2138,10 @@
         day,
         hasDark: V === "dark" || V === "apron" && !S.late,
         gone: S.gone,
-        firstTime: first,
+        firstTime: first && S.ready,
+        loading: !S.ready,
+        loadW: (1 - S.load).toFixed(3),
+        loadAt: (S.load * 100).toFixed(1) + "%",
         darkSay: first ? "Every payment takes a journey" : "Welcome back, " + who,
         rootCls: this.still() ? "p calm" : "p",
         asks: this.asks() && !S.off,
