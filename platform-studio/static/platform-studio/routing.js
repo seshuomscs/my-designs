@@ -67,6 +67,38 @@
       return {};
     }
   };
+  var me = document.currentScript && document.currentScript.src;
+  window.PS_AT = me ? me.replace(/[^/]*$/, "") : "";
+  var HOME = "platform-studio-home";
+  var home = document.getElementById("platform-studio").dataset.page !== "routing";
+  var h0 = null;
+  try {
+    if (home) sessionStorage.setItem(HOME, location.href.split("#")[0]);
+    else h0 = sessionStorage.getItem(HOME);
+  } catch (e) {
+  }
+  window.PS_HOME = h0 || window.PS_AT + "index.html";
+  if (/[?&]speed/.test(location.search)) {
+    const e = document.body.appendChild(document.createElement("div"));
+    e.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:44vw;z-index:99;padding:8px 14px;border-radius:10px;background:#fff;color:#10233f;font:600 15px/1.3 sans-serif;pointer-events:none";
+    let gpu = "no 3D";
+    try {
+      const g = document.createElement("canvas").getContext("webgl"), x = g.getExtension("WEBGL_debug_renderer_info");
+      gpu = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER);
+    } catch (x) {
+    }
+    let n = 0, t0 = performance.now();
+    const f = (t) => {
+      n++;
+      if (t - t0 > 1e3) {
+        e.textContent = Math.round(n * 1e3 / (t - t0)) + " frames a second. " + gpu;
+        n = 0;
+        t0 = t;
+      }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }
   var start = (Logic, View) => {
     const el = document.getElementById("platform-studio");
     class Host extends import_react.Component {
@@ -103,7 +135,7 @@
       { style: { minHeight: "72px", boxSizing: "border-box", padding: "12px 28px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "4px 28px", borderBottom: "1px solid #24434c" } },
       (0, import_react3.createElement)(
         "a",
-        { href: "index.html", style: { minHeight: "44px", display: "flex", alignItems: "center", gap: "12px", fontSize: "19px", fontWeight: "700", letterSpacing: "-0.01em", color: "#e8f1f0", textDecoration: "none" } },
+        { href: window.PS_HOME, style: { minHeight: "44px", display: "flex", alignItems: "center", gap: "12px", fontSize: "19px", fontWeight: "700", letterSpacing: "-0.01em", color: "#e8f1f0", textDecoration: "none" } },
         (0, import_react3.createElement)(
           "svg",
           { width: "30", height: "30", viewBox: "0 0 30 30", fill: "none", stroke: "#ffb84d", strokeWidth: "1.8", "aria-hidden": "true" },
@@ -118,7 +150,7 @@
         { "aria-label": "Where you are", style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 12px", fontSize: "15px", color: "#9db5b8" } },
         (0, import_react3.createElement)(
           "a",
-          { href: "index.html", style: { color: "#9db5b8", textDecoration: "none", lineHeight: "44px" } },
+          { href: window.PS_HOME, style: { color: "#9db5b8", textDecoration: "none", lineHeight: "44px" } },
           "Platform map"
         ),
         (0, import_react3.createElement)(

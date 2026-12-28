@@ -1,43 +1,48 @@
 # Platform Studio
 
-Plain HTML, CSS and JavaScript. No build step, and nothing is loaded from the internet.
+One page for a Python web app. No build step, and nothing is loaded from the internet.
 
-## See it first
-Open `index.html` in a browser. Or open `single-file/platform-studio.html`, which is the same page packed into one file.
+## Put it in your Python app
+1. Copy `static/platform-studio` into your app's `static` folder.
+2. Copy `templates/platform_studio.html` into your app's `templates` folder.
+3. Add the route from `example_app.py`, and pass the signed-in person's first name as `user_name`.
 
-## Put it in your web app
+To try it first, run `python example_app.py` (it needs Flask) and open `http://localhost:8000/platform-studio`.
 
-**As its own page (simplest):** copy this folder to your static files and link to `platform-studio/index.html`.
+**Not Flask?** Change one line at the top of the template.
+- FastAPI: `{% set studio = url_for('static', path='platform-studio') %}`
+- Django: delete that line, put `{% load static %}` at the top, and write each address as `{% static 'platform-studio/app.css' %}`. For the name use `{{ user_name|default:'' }}`.
 
-**Inside a page of your app:** use a frame, so its styles and yours never mix:
+**Inside a page that has your own header:** put the studio in a frame, so its styles and yours never mix. Here 64px is the height of your header.
 
-    <iframe src="/static/platform-studio/index.html" title="Platform Studio"
-            allow="autoplay" style="width:100%; height:calc(100vh - 64px); border:0"></iframe>
+    <iframe src="/platform-studio" title="Platform Studio" allow="autoplay"
+            style="width:100%; height:calc(100vh - 64px); border:0"></iframe>
 
-Here 64px is the height of your own header. If your app sends `X-Frame-Options` or `frame-ancestors`, it must allow your own site.
+If your app sends `X-Frame-Options` or `frame-ancestors`, it must allow your own site.
 
-## The visitor's name
-Set `userName` in `settings.js`. If your server already knows who is signed in, let it write the name into `index.html` instead (escaped, as with any user value). This one wins:
+## See it without Python
+Open `static/platform-studio/index.html` in a browser.
 
-    <div id="platform-studio" data-visitor="Asha"></div>
+## Machines with animations switched off
+Many office computers have this. There, Enter plays everything, and a second choice, Enter without movement, shows still screens. The page remembers the choice, and it can be changed from the airfield.
 
-## Files
+## Is it fast enough?
+Add `?speed` to the address, for example `/platform-studio?speed`. A small label shows how many times a second the picture is drawn, and by which graphics card. 30 or more looks smooth. Below about 15 looks slow.
+
+## Files in `static/platform-studio`
 | File | What it is |
 |---|---|
-| `settings.js` | The visitor's name |
+| `settings.js` | The visitor's name when Python does not send one |
 | `platform-data.js` | The steps, systems, diagrams and Explore cards. Change the content here |
 | `app.js`, `app.css` | The page: words, buttons, levels, sound |
 | `scene3d.js` | The 3D airfield, flight and map, with three.js inside |
 | `react-lib.js` | React, packed in. Your app does not need React |
 | `routing.html`, `routing.js`, `routing.css` | The Routing blueprints page, opened from Route Planner |
-| `images/` | Pictures shown before 3D starts, or on computers without 3D |
-| `single-file/` | Both pages, each packed into one file. Keep the two together |
-
-The single files are copies. A change to `settings.js` or `platform-data.js` does not reach them.
+| `images/` | Pictures shown before 3D starts, or when 3D is turned off |
+| `single-file/` | Both pages, each packed into one file, for sending to someone. Changes to the files above do not reach them |
 
 ## For a security review
-- Third-party code: React 18.3.1 and three.js 0.166.1 (MIT). Fonts: Newsreader, Instrument Sans and Schibsted Grotesk (SIL OFL). Licences are in `licenses/`.
-- No network calls, cookies or tracking. It keeps two small notes in browser storage: that the opening was seen, and the last system opened.
-- Content Security Policy: `index.html` works with `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'`. No inline scripts and no `eval`.
-- The single files need inline scripts and styles, so use the folder version under a strict policy.
+- Third-party code: React 18.3.1 and three.js 0.166.1 (MIT). Fonts: Newsreader, Instrument Sans and Schibsted Grotesk (SIL OFL). Licences are in `static/platform-studio/licenses`.
+- No network calls, cookies or tracking. It keeps a few small notes in browser storage: that the opening was seen, the last system opened, the movement choice, and, until the tab closes, the page's own address.
+- Content Security Policy: it works with `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'`. No inline scripts and no `eval`.
 - The systems, numbers and payments are examples, not live data.

@@ -67,6 +67,38 @@
       return {};
     }
   };
+  var me = document.currentScript && document.currentScript.src;
+  window.PS_AT = me ? me.replace(/[^/]*$/, "") : "";
+  var HOME = "platform-studio-home";
+  var home = document.getElementById("platform-studio").dataset.page !== "routing";
+  var h0 = null;
+  try {
+    if (home) sessionStorage.setItem(HOME, location.href.split("#")[0]);
+    else h0 = sessionStorage.getItem(HOME);
+  } catch (e) {
+  }
+  window.PS_HOME = h0 || window.PS_AT + "index.html";
+  if (/[?&]speed/.test(location.search)) {
+    const e = document.body.appendChild(document.createElement("div"));
+    e.style.cssText = "position:fixed;left:50%;top:14px;transform:translateX(-50%);max-width:44vw;z-index:99;padding:8px 14px;border-radius:10px;background:#fff;color:#10233f;font:600 15px/1.3 sans-serif;pointer-events:none";
+    let gpu = "no 3D";
+    try {
+      const g = document.createElement("canvas").getContext("webgl"), x = g.getExtension("WEBGL_debug_renderer_info");
+      gpu = g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER);
+    } catch (x) {
+    }
+    let n = 0, t0 = performance.now();
+    const f = (t) => {
+      n++;
+      if (t - t0 > 1e3) {
+        e.textContent = Math.round(n * 1e3 / (t - t0)) + " frames a second. " + gpu;
+        n = 0;
+        t0 = t;
+      }
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  }
   var start = (Logic, View) => {
     const el = document.getElementById("platform-studio");
     class Host extends import_react.Component {
@@ -97,12 +129,12 @@
   var $T = (x) => x == null ? "" : x;
   var index_view_default = ($v) => (0, import_react3.createElement)(
     "div",
-    { className: "p", onKeyDown: $v.esc, style: { fontFamily: "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif", fontSize: "17px", lineHeight: "1.5", color: "#ffffff" } },
+    { className: $v.rootCls, onKeyDown: $v.esc, style: { fontFamily: "'Instrument Sans', 'Helvetica Neue', Arial, sans-serif", fontSize: "17px", lineHeight: "1.5", color: "#ffffff" } },
     (0, import_react3.createElement)(
       "main",
       { ref: $v.root, className: "world", style: { position: "relative", overflow: "hidden", background: "#030b20" } },
-      (0, import_react3.createElement)("img", { src: "images/from-the-top.jpg", alt: "", style: { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: $v.homeP } }),
-      (0, import_react3.createElement)("img", { src: "images/airfield.jpg", alt: "", style: { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: $v.gateP } }),
+      (0, import_react3.createElement)("img", { src: window.PS_AT + "images/from-the-top.jpg", alt: "", style: { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: $v.homeP } }),
+      (0, import_react3.createElement)("img", { src: window.PS_AT + "images/airfield.jpg", alt: "", style: { position: "absolute", inset: "0", width: "100%", height: "100%", objectFit: "cover", opacity: $v.gateP } }),
       (0, import_react3.createElement)("canvas", { ref: $v.cv, "aria-hidden": "true", style: { position: "absolute", inset: "0", width: "100%", height: "100%", display: "block", opacity: $v.cvO, transition: "opacity .8s" } }),
       (0, import_react3.createElement)("div", { ref: $v.mist, "aria-hidden": "true", style: { position: "absolute", inset: "0", background: "#a99da8", opacity: "0", pointerEvents: "none" } }),
       ($v.fnl || []).map((g, $i) => (0, import_react3.createElement)(import_react3.Fragment, { key: $i }, (0, import_react3.createElement)(
@@ -154,7 +186,7 @@
             (0, import_react3.createElement)(
               "p",
               { className: "sub", style: { margin: "14px 0 0", fontSize: "22px", lineHeight: "1.4", color: "#d5e4f8" } },
-              "Your jet is ready."
+              $v.readySay
             )
           )
         ),
@@ -195,7 +227,12 @@
           ) : null,
           (0, import_react3.createElement)(
             "span",
-            { style: { display: "flex", flexWrap: "wrap", gap: "0 26px" } },
+            { style: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 26px" } },
+            $v.asks ? (0, import_react3.createElement)(
+              "button",
+              { className: "quiet", onClick: $v.flipMove, style: { minHeight: "44px", padding: "0", border: "0", background: "none", fontSize: "16px", color: "#b9cfec" } },
+              $v.moveL
+            ) : null,
             $v.canReplay ? (0, import_react3.createElement)(
               "button",
               { className: "quiet", onClick: $v.replay, style: { minHeight: "44px", padding: "0", border: "0", background: "none", fontSize: "16px", color: "#b9cfec" } },
@@ -643,7 +680,7 @@
         (0, import_react3.createElement)(
           "section",
           { ref: $v.ground, "aria-label": "Explore", style: { position: "relative", background: "#f3f7fb" } },
-          (0, import_react3.createElement)("img", { className: "skyline", src: "images/ground.jpg", alt: "", style: { display: "block", width: "100%", height: "300px", objectFit: "cover", objectPosition: "50% 60%", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 40%, #000 72%, transparent)", maskImage: "linear-gradient(to bottom, transparent, #000 40%, #000 72%, transparent)" } }),
+          (0, import_react3.createElement)("img", { className: "skyline", src: window.PS_AT + "images/ground.jpg", alt: "", style: { display: "block", width: "100%", height: "300px", objectFit: "cover", objectPosition: "50% 60%", WebkitMaskImage: "linear-gradient(to bottom, transparent, #000 40%, #000 72%, transparent)", maskImage: "linear-gradient(to bottom, transparent, #000 40%, #000 72%, transparent)" } }),
           (0, import_react3.createElement)(
             "div",
             { className: "groundin", style: { padding: "8px 13.500% 64px 4.500%" } },
@@ -1207,7 +1244,12 @@
                 (0, import_react3.createElement)("path", { d: "M3 8v4h3l4 3.500v-11L6 8zM13 7.500a4 4 0 0 1 0 5M15.500 5a7.500 7.500 0 0 1 0 10" })
               ),
               "Enter with sound"
-            )
+            ),
+            $v.asks ? (0, import_react3.createElement)(
+              "button",
+              { className: "quiet", onClick: $v.goInCalm, style: { minHeight: "46px", padding: "0 14px", border: "0", background: "none", color: "#d5e4f8", fontSize: "16px" } },
+              "Enter without movement"
+            ) : null
           ) : null
         )
       ) : null,
@@ -1317,9 +1359,10 @@
   var Component = class extends DCLogic {
     constructor(p) {
       super(p);
+      this.move = store.get("motion");
       this.D = window.SKY || { functions: [], systems: [], route: [], links: [], sub: {} };
       const last = store.get("last");
-      this.state = { view: "dark", veh: "jet", gone: false, cnt: 0, snd: false, hv: null, late: false, mark: 0, fn: null, sys: null, sub: null, card: 0, menu: false, q: "", set: {}, code: false, live: false, off: false, step: -1, name: null, naming: false, note: null, st: null, mx: "50%", my: "50%", w: 0, h: 0, pick: null, trace: -1, playing: false, low: false, flown: store.get("flown") === "1", last: this.D.systems.some((s) => s.id === last) ? last : null };
+      this.state = { view: "dark", veh: "jet", gone: false, cnt: 0, snd: false, hv: null, late: false, mark: 0, fn: null, sys: null, sub: null, card: 0, menu: false, q: "", set: {}, code: false, live: false, off: false, step: -1, name: null, naming: false, note: null, st: null, mx: "50%", my: "50%", w: 0, h: 0, pick: null, trace: -1, playing: false, low: false, flown: store.get("flown") === "1" && !(this.asks() && !store.get("motion")), motion: store.get("motion"), last: this.D.systems.some((s) => s.id === last) ? last : null };
       this.cv = (e) => {
         this.canvas = e;
       };
@@ -1443,6 +1486,7 @@
         try {
           const D = this.D;
           this.w = window.Lookdown3D.mount(this.canvas, {
+            calm: () => this.still(),
             systems: D.systems,
             functions: D.functions,
             route: D.route,
@@ -1662,8 +1706,18 @@
         if (this.ac && this.ac.state === "suspended") this.ac.resume();
       } else this.noise("off");
     }
+    // some machines have animations switched off. There the visitor chooses at the door, and the page remembers
+    asks() {
+      return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
     still() {
-      return this.calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      return this.calm = this.asks() && this.move !== "on";
+    }
+    setMove(m) {
+      if (!this.asks()) return;
+      this.move = m;
+      this.setState({ motion: m });
+      store.set("motion", m);
     }
     toHome() {
       clearTimeout(this.t1);
@@ -1764,7 +1818,7 @@
     }
     open(i) {
       const s = this.sysOf(this.state.sys), c = s.cards[i];
-      if (c.kind === "link") location.href = c.href;
+      if (c.kind === "link") location.href = window.PS_AT + c.href;
       else this.setState({ view: "topic", card: i, set: { ...c.start || {} }, call: 0, ev: 0, code: false });
     }
     // follow one payment through the drawing
@@ -2050,8 +2104,23 @@
         gone: S.gone,
         firstTime: first,
         darkSay: first ? "Every payment takes a journey" : "Welcome back, " + who,
-        goIn: () => this.goIn(false),
-        goInSound: () => this.goIn(true),
+        rootCls: this.still() ? "p calm" : "p",
+        asks: this.asks() && !S.off,
+        goIn: () => {
+          this.setMove("on");
+          this.goIn(false);
+        },
+        goInSound: () => {
+          this.setMove("on");
+          this.goIn(true);
+        },
+        goInCalm: () => {
+          this.setMove("off");
+          this.goIn(false);
+        },
+        flipMove: () => this.setMove(this.still() ? "on" : "off"),
+        moveL: this.still() ? "Turn movement on" : "Turn movement off",
+        readySay: S.off ? "This browser has 3D turned off, so you’ll see still pictures." : "Your jet is ready.",
         isApron: V === "apron",
         headCls: S.fresh ? "hold" : "rise",
         offD: S.off,

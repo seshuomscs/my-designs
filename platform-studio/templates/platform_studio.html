@@ -1,0 +1,20 @@
+{# Where the studio files are. This is the only line that differs between frameworks: see the README #}
+{% set studio = url_for('static', filename='platform-studio') %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform Studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{ studio }}/app.css">
+</head>
+<body>
+<div id="platform-studio" data-visitor="{{ user_name or '' }}"></div>
+<script src="{{ studio }}/settings.js"></script>
+<script src="{{ studio }}/react-lib.js"></script>
+<script src="{{ studio }}/platform-data.js"></script>
+<script src="{{ studio }}/scene3d.js"></script>
+<script src="{{ studio }}/app.js"></script>
+</body>
+</html>
