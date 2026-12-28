@@ -1,0 +1,16 @@
+@font-face{font-family:'Schibsted Grotesk';font-weight:400 900;font-style:normal;font-display:swap;src:url(fonts/schibsted-grotesk-latin-wght-normal.woff2) format('woff2')}
+body{margin:0;background:#0a1d24}
+a{color:#ffc46b}a:hover{color:#ffdca6}
+.rt button{font:inherit;color:inherit;cursor:pointer}
+.rt button:disabled{cursor:not-allowed}
+.rt button:focus-visible,.rt a:focus-visible{outline:2px solid #ffb84d;outline-offset:3px}
+.opt:not(:disabled):hover{border-color:#ffb84d!important}
+.solid:hover{background:#ffcb7a!important}
+.cell:hover{border-color:#ffb84d!important}
+.rt .box{transition:background-color .25s,border-color .25s,opacity .3s,color .25s}
+.rt path{transition:opacity .3s,stroke .25s}
+.flow{animation:run 1.7s linear infinite}
+.swap{animation:swap .35s ease-out}
+@keyframes run{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes swap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.flow,.swap{animation:none}.flow{opacity:0}.rt *{transition:none!important}}
