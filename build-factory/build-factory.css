@@ -59,7 +59,7 @@
 .bf .link{flex:1 1 8px;min-width:6px;height:2px;background:var(--line)}
 .bf .stage:hover .nm{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
 @media (max-width:1179px){.bf .lab:not(.sub) .nm{display:none}.bf .lab:not(.sub){padding:4px;gap:0}.bf .lab:not(.sub):hover .nm,.bf .lab:not(.sub):focus-visible .nm,.bf .lab[data-hot="1"] .nm{display:inline;padding:0 9px}}
-@media (max-width:1179px),(max-height:699px){.bf .hello{top:72px;gap:8px}.bf .hello h1{font-size:28px}.bf .side{width:326px}}
+@media (max-width:1179px),(max-height:699px){.bf .hello{top:72px;gap:8px;width:340px}.bf .hello h1{font-size:28px}.bf .side{width:326px}}
 @media (max-width:760px){
 .bf .lab .nm{display:none}.bf .lab{padding:4px;gap:0}.bf .sub .nm{display:inline}.bf .sub{padding:7px 11px}
 .bf .top{padding:14px 16px}.bf .hide{display:none}

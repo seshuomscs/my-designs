@@ -403,6 +403,18 @@
     function resize() { var w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; W = w; H = h; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); cam.aspect = w / h; }
     var ro = new ResizeObserver(resize); ro.observe(root); resize();
     var io = new IntersectionObserver(function (e) { seen = e[0].isIntersecting; }); io.observe(root);
+    // Home view: steps back until the flag, both green circles and a gap above the bottom bar all fit
+    var fitted = { key: '' };
+    function fit(v, d, oy) {
+      var key = W + 'x' + H; if (fitted.key === key) return fitted; var bar = H - (W < 760 ? 72 : 92) - 24, half = Math.tan(cam.fov * Math.PI / 360), sp = Math.sin(v.pitch), cp = Math.cos(v.pitch), pts = [], low, high, wide;
+      [groups.idea, groups.shop].forEach(function (g) { for (var a = 0; a < 6.28; a += 0.26) [[5.6, -0.92], [4.8, -1.6]].forEach(function (q) { pts.push([g.position.x + Math.cos(a) * q[0], q[1], g.position.z + Math.sin(a) * q[0]]); }); }); pts.push([0, 23.4, -17.1]);
+      for (var n = 0; n < 200; n++, d *= 1.01) {
+        low = -1e9; high = 1e9; wide = 0;
+        pts.forEach(function (p) { var x = p[0] - v.t[0], y = p[1] - v.t[1] - sp * d, z = p[2] - v.t[2] - cp * d, dep = -y * sp - z * cp, sy = (1 - (y * cp - z * sp) / dep / half) / 2 * H; low = Math.max(low, sy); high = Math.min(high, sy); wide = Math.max(wide, Math.abs(x) / dep / half / 2 * H); });
+        if (low - high <= bar - 14 && wide <= W / 2 - 6) break;
+      }
+      return fitted = { key: key, d: d, oy: Math.max(oy, (low - bar) / H) };
+    }
     function frame(now) {
       if (dead) return; raf = requestAnimationFrame(frame); var real = (now - last) / 1000, dt = Math.min(real, 0.05); last = now; if (document.hidden || !seen) return;
       if (intro < 3) intro += Math.min(real, 0.4) - dt;
@@ -438,7 +450,7 @@
         { beltAt(ride.d, tmp); var c = ease((ride.d - AREAS.release.d - 3) / 6), c0 = 1 - ease((ride.d - AREAS.start.d - 1) / 5.5); ta.set(tmp.x - Math.sin(tmp.a) * 1.8, 1.9, tmp.z - Math.cos(tmp.a) * 1.8); ty = tmp.a * 0.66 * (1 - c) * (1 - c0) + 0.1 * c - 0.1 * c0; tp = 0.33; td = 30 + (c + c0) * 3; }
         oy = nar ? 0.14 : 0.1; td *= Math.max(1, 1.15 / asp);
       } else if (focus) { ox = nar ? 0 : 0.13; oy = nar ? 0.2 : 0.02; td *= Math.max(1, (nar ? 0.95 : 1.25) / asp); }
-      else { td *= Math.max(1, (nar ? 1.66 : 1.72) / asp); oy = nar ? 0.02 : small ? -0.04 : -0.012; if (intro < 3 && !reduced) { td *= 1 + 0.3 * (1 - ease(intro / 3)); ty += 0.5 * (1 - ease(intro / 3)); } }
+      else { td *= Math.max(1, (nar ? 1.66 : 1.72) / asp); oy = nar ? 0.02 : small ? -0.04 : -0.012; var ft = fit(v, td, oy); td = ft.d; oy = ft.oy; if (intro < 3 && !reduced) { td *= 1 + 0.3 * (1 - ease(intro / 3)); ty += 0.5 * (1 - ease(intro / 3)); } }
       yaw += (ty + dragYaw + px * 0.05 - yaw) * k; pitch += (clamp(tp + dragPitch + py * 0.02, 0.08, 1.3) - pitch) * k; dist += (td - dist) * k; tgt.lerp(ta, k); offX += (ox - offX) * k; offY += (oy - offY) * k;
       cam.position.set(tgt.x + Math.sin(yaw) * Math.cos(pitch) * dist, tgt.y + Math.sin(pitch) * dist, tgt.z + Math.cos(yaw) * Math.cos(pitch) * dist); cam.lookAt(tgt); cam.setViewOffset(W, H, offX * W, offY * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       renderer.render(scene, cam); labels();
