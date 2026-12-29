@@ -39,7 +39,7 @@
   function mount(el, custom) {
     var cfg = Object.assign({}, window.BUILD_FACTORY_SETTINGS || {}, custom || {});
     var links = cfg.links || {}, rooms = cfg.areas || {}, assets = cfg.assets == null ? here : cfg.assets;
-    var st = { focus: null, ride: null, paused: false, menu: false, night: null }, scene = null, noteT, gone = false;
+    var st = { focus: null, ride: null, paused: false, menu: false, night: null, calm: null }, scene = null, noteT, gone = false;
     var root = document.createElement('div'); root.className = 'bf';
     function dot(a) { return '<span class="dot' + (a.color === GOLD ? ' gold' : '') + '" style="background:' + a.color + '">' + esc(a.mark) + '</span>'; }
     function tool(name, cls, body, extra) { // a real link when there is an address, a button until then
@@ -50,17 +50,20 @@
       '<canvas role="img" aria-label="A 3D factory. A belt runs from Entry past seven areas and out through a door marked PROD. The PI Board stands in the centre."></canvas><img class="still" alt="The factory, seen from above. Seven areas stand around the PI Board, from Entry to PROD." hidden>' +
       '<div class="labels">' + AREAS.slice(1, 8).concat(AREAS[12]).map(function (a) { return '<button type="button" class="lab" data-label="' + a.id + '" data-go="' + a.id + '" aria-label="Go to ' + a.name + '">' + dot(a) + '<span class="nm">' + a.name + '</span></button>'; }).join('') +
       SUBS.map(function (s) { return tool(s[1], 'lab sub', '<span class="nm">' + esc(s[1]) + '</span>', ' data-label="' + s[0] + '"'); }).join('') + '</div>' +
-      '<header class="top"><div class="brand">' + MARK + '<span>Build <em>Factory.</em></span></div><div class="acts"><button type="button" class="btn hide" data-do="night"></button><button type="button" class="btn dark" data-do="menu"></button></div></header>' +
+      '<header class="top"><div class="brand">' + MARK + '<span>Build <em>Factory.</em></span></div><div class="acts"><button type="button" class="btn hide" data-do="motion"></button><button type="button" class="btn hide" data-do="night"></button><button type="button" class="btn dark" data-do="menu"></button></div></header>' +
       '<section class="hello"><h1></h1><p>Every requirement comes in as an idea and leaves live in PROD.</p><button type="button" class="btn go big" data-do="ride">Follow a requirement</button></section>' +
       '<nav class="panel menu" aria-label="All tools" hidden>' + (cfg.menu || []).map(function (g) { return '<div><h2>' + esc(g[0]) + '</h2>' + g[1].map(function (n) { return tool(n, 'row', '<span>' + esc(n) + '</span>' + ARROW); }).join('') + '</div>'; }).join('') + '</nav>' +
       '<aside class="panel side" hidden></aside><section class="panel ride" hidden></section><div class="note" role="status" hidden></div>' +
       '<nav class="rail" aria-label="The journey">' + AREAS.slice(0, 9).map(function (a, i) { return (i ? '<span class="link" aria-hidden="true"></span>' : '') + '<button type="button" class="stage" data-go="' + a.id + '">' + dot(a) + '<span class="nm">' + a.name + '</span></button>'; }).join('') + '</nav>';
     el.appendChild(root);
     function $(q) { return root.querySelector(q); }
-    var side = $('.side'), ride = $('.ride'), still = $('.still'), note = $('.note'), shown = null;
+    var side = $('.side'), ride = $('.ride'), still = $('.still'), note = $('.note'), shown = null, mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     function isNight() { if (st.night !== null) return st.night; var h = new Date().getHours(); return cfg.light === 'day' ? false : cfg.light === 'clock' ? h >= 18 || h < 6 : true; }
+    // 'on' moves everywhere, even where the computer has animations switched off (common on office machines). Phones have no button, so they follow the phone's setting.
+    function calm() { return st.calm !== null ? st.calm : cfg.motion === 'off' ? true : cfg.motion === 'auto' || window.innerWidth < 760 ? mq.matches : false; }
     function draw() {
+      root.classList.toggle('calm', calm()); if (scene) scene.reduce(calm()); var mo = $('[data-do="motion"]'); mo.textContent = calm() ? 'Play motion' : 'Stop motion'; mo.hidden = !scene;
       var night = isNight(), h = new Date().getHours(), home = !st.focus && st.ride === null;
       root.setAttribute('data-night', night ? '1' : '0'); if (scene) scene.night(night); else if (!still.hidden) still.src = assets + 'images/factory-' + (night ? 'night' : 'day') + '.webp';
       $('[data-do="night"]').textContent = night ? 'Day shift' : 'Night shift';
@@ -87,6 +90,7 @@
     function step(n) { var i = AREAS.map(function (a) { return a.id; }).indexOf(st.focus); go(AREAS[(i + n + AREAS.length) % AREAS.length].id); }
     function say(t) { clearTimeout(noteT); note.textContent = t; note.hidden = false; noteT = setTimeout(function () { note.hidden = true; }, 3000); }
     var DO = {
+      motion: function () { st.calm = !calm(); },
       night: function () { st.night = !isNight(); }, menu: function () { st.menu = !st.menu; },
       home: function () { st.focus = null; if (scene) scene.focus(null); }, prev: function () { step(-1); }, next: function () { step(1); },
       ride: function () { st.focus = null; st.menu = false; st.paused = false; st.ride = 0; if (scene) scene.ride(true); }, stop: function () { st.ride = null; st.paused = false; if (scene) scene.ride(false); },
@@ -99,11 +103,11 @@
     function over(e) { var t = e.target.closest('.stage'); if (scene) scene.hover(t && e.type === 'mouseover' ? t.dataset.go : null); }
     root.addEventListener('click', click); $('.rail').addEventListener('mouseover', over); $('.rail').addEventListener('mouseout', over);
 
-    var mq = window.matchMedia('(prefers-reduced-motion: reduce)'); function onMq() { if (scene) scene.reduce(mq.matches); } mq.addEventListener('change', onMq);
+    function onMq() { draw(); } mq.addEventListener('change', onMq);
     draw();
     try {
-      scene = window.BuildFactoryScene.create($('canvas'), root, { reduced: mq.matches, night: isNight(), rows: cfg.piBoardRows, onPick: go, onRide: function (n) { if (!gone && scene && st.ride !== null) { st.ride = n; draw(); } } });
-    } catch (e) { scene = null; $('canvas').hidden = true; still.hidden = false; } // no 3D here: show the picture, everything else still works
+      scene = window.BuildFactoryScene.create($('canvas'), root, { reduced: calm(), night: isNight(), rows: cfg.piBoardRows, onPick: go, onRide: function (n) { if (!gone && scene && st.ride !== null) { st.ride = n; draw(); } } });
+    } catch (e) { scene = null; $('canvas').hidden = true; still.hidden = false; root.insertAdjacentHTML('beforeend', '<p class="no3d">3D is switched off in this browser, so this is a still picture.</p>'); } // no 3D here: show the picture, everything else still works
     draw();
     return { destroy: function () { gone = true; clearTimeout(noteT); mq.removeEventListener('change', onMq); if (scene) scene.destroy(); root.remove(); } };
   }

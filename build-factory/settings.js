@@ -4,6 +4,9 @@ window.BUILD_FACTORY_SETTINGS = {
   userName: '',
   // 'night', 'day' or 'clock' (day from 6:00 to 18:00)
   light: 'night',
+  // 'on': always moves, even if the computer has animations switched off. 'auto': follows the computer. 'off': starts still.
+  // People can also use the Stop motion button on the page.
+  motion: 'on',
   // Open tools in the same tab ('_self') or a new one ('_blank')
   target: '_self',
 
