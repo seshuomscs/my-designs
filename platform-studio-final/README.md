@@ -46,6 +46,7 @@ Everything is in `static/platform-studio`.
 
 ## For a security review
 - No third-party code. Fonts: Newsreader and Instrument Sans (SIL OFL), licences in `static/platform-studio/licenses`.
-- No network calls, cookies, tracking or browser storage. The sound is made in the browser.
+- No network calls, cookies or tracking. The sound is made in the browser.
+- Browser storage: one small note, `pss-seen`, that this browser has opened the page before, so the lights-on opening plays only on the first visit. Nothing about the person.
 - Content Security Policy: tested with `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'`. No inline scripts and no `eval`.
 - The products, systems and the payment are examples, not live data.
