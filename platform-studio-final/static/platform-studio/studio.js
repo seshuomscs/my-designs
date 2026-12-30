@@ -59,10 +59,12 @@
     globe: '<circle class="q" r="18"/><path d="M-18 0h36M0-18c-10 10-10 26 0 36M0-18c10 10 10 26 0 36"/>'
   };
   const ROOMS = {
-    tour: { t: 'The Tour', s: 'Follow one payment', b: 'Start the tour', box: [904, 61, 801, 438], sign: [956, 370, 41], plate: [955, 438, 183, 40], deep: '#4b0f1c' },
+    tour: { t: 'The Tour', s: 'Follow one payment', b: 'Start the tour', box: [904, 61, 694, 438], sign: [956, 370, 41], plate: [955, 438, 183, 40], deep: '#4b0f1c' },
     products: { t: 'Products', s: 'What we offer', b: 'See products', box: [77, 521, 806, 415], sign: [129, 805, 44], plate: [128, 877, 184, 42], deep: '#7d3606', paper: '#fdf7ee' },
-    systems: { t: 'Systems', s: 'How it’s built', b: 'See systems', box: [904, 521, 800, 415], sign: [956, 805, 44], plate: [955, 877, 197, 42], deep: '#0b3a30', paper: '#f4f8f3' }
+    systems: { t: 'Systems', s: 'How it’s built', b: 'See systems', box: [904, 521, 694, 415], sign: [956, 805, 44], plate: [955, 877, 197, 42], deep: '#0b3a30', paper: '#f4f8f3' }
   };
+  // the four rooms are drawn in their own units, then placed on the two floors of the building picture: [left, top, size]
+  const FLOOR = { up: [184.3, 29.7, .7984], down: [184.3, 40.7, .7984] }, floorOf = k => FLOOR[k === 'tour' ? 'up' : 'down'];
   const ORDER = ['products', 'systems', 'tour'];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const px = a => `left:${a[0]}px;top:${a[1]}px;width:${a[2]}px;height:${a[3]}px`;
@@ -73,23 +75,29 @@
     const hello = o.name ? 'Welcome, ' + o.name : 'Welcome', href = k => '#' + k;
     let first = true; try { first = !localStorage.getItem('pss-seen'); localStorage.setItem('pss-seen', '1'); } catch (e) {}
     root.classList.add('pss');
+    const floor = (f, h) => `<div class="pss-floor" data-css="transform:translate(${FLOOR[f][0]}px,${FLOOR[f][1]}px) scale(${FLOOR[f][2]})">${h}</div>`;
+    const lower = `<svg class="pss-ic" data-css="left:0;top:0" width="1792" height="1008" viewBox="0 0 1792 1008" aria-hidden="true">${PANELS.map((p, i) => `<g data-css="--i:${i}" transform="translate(${X(p[1], 40)} ${X(p[2], 484)}) skewY(${p[4]}) scale(${p[3] / K / 48 * p[5]} ${p[3] / K / 48}) translate(-24 -24)">${IC[p[0]]}</g>`).join('')}</svg>
+   <svg class="pss-sc" data-css="left:0;top:0" width="1792" height="1008" viewBox="0 0 1792 1008" aria-hidden="true">${SCENES.map((p, i) => `<g data-css="--i:${i + 3}" transform="translate(${X(p[0], 40)} ${X(p[1], 484)}) scale(${p[2] / K}) translate(-50 -65)">${p[3]}</g>`).join('')}</svg>
+   <svg class="pss-board" data-css="left:0;top:0" width="1792" height="1008" viewBox="0 0 1792 1008" aria-hidden="true"><g transform="translate(864 484) scale(${1 / K})"><g class="grid">${Array.from({ length: 24 }, (_, i) => `<path d="M${290 + i * 40} 286v218"/>`).join('')}${[1, 2, 3, 4, 5].map(i => `<path d="M268 ${286 + i * 38}h976"/>`).join('')}</g><rect class="zone" x="500" y="294" width="384" height="192" rx="14"/><rect class="zone z2" x="770" y="302" width="106" height="176" rx="10"/><g class="wires">${WIRES.map(d => `<path d="${d}"/>`).join('')}</g><g class="run">${WIRES.map((d, i) => `<path pathLength="100" data-css="--i:${[0, 0, 1, 1, 2, 2, 2.6, 1.8, 3, 3, 4, 4, 5, 5, 5][i]}" d="${d}"/>`).join('')}</g><g class="nodes">${NODES.map(n => `<g transform="translate(${n[0]} ${n[1]})">${SHAPE[n[2]]}</g>`).join('')}</g><path class="more" d="M1172 330h42M1172 390h28M1172 450h36"/></g></svg>
+   <img alt="" src="${I}people.webp" data-css="${px([296.13, 659.05, 590.29, 320.19])}">
+   <img alt="" src="${I}team.webp" data-css="${px([1045.54, 705.70, 351.62, 27.01])}">
+   ${['products', 'systems'].map(k => `<div class="pss-dim" data-k="${k}" data-css="${px(ROOMS[k].box)}"></div>`).join('')}
+   ${['products', 'systems'].map(k => { const r = ROOMS[k], [x, y] = r.box; return `<a class="pss-room" data-k="${k}" href="${esc(href(k))}" aria-label="${r.t}. ${r.s}. ${r.b}" data-css="${px(r.box)}"><span class="pss-sign" aria-hidden="true" data-css="left:${r.sign[0] - x}px;top:${r.sign[1] - y}px"><b data-css="font-size:${r.sign[2]}px">${r.t}</b><span>${r.s}</span></span><span class="pss-plate" aria-hidden="true" data-css="${px([r.plate[0] - x, r.plate[1] - y, r.plate[2], r.plate[3]])}">${r.b}${ARW}</span></a>`; }).join('')}`;
+    const upper = `<div class="pss-film" data-css="${px([X(378, 864), X(301, 24), 877 / K, 418 / K])}"><img alt="" src="${I}cinema.webp"></div>
+   <img alt="" src="${I}heads.webp" data-css="${px([1045.54, 330.51, 435.60, 49.11])}">
+   ${['tour'].map(k => `<div class="pss-dim" data-k="${k}" data-css="${px(ROOMS[k].box)}"></div>`).join('')}
+   <div class="pss-w pss-w1" aria-hidden="true">${esc(hello)}</div><div class="pss-w pss-w2" aria-hidden="true">Choose a room to begin</div>
+   ${['tour'].map(k => { const r = ROOMS[k], [x, y] = r.box; return `<a class="pss-room" data-k="${k}" href="${esc(href(k))}" aria-label="${r.t}. ${r.s}. ${r.b}" data-css="${px(r.box)}"><span class="pss-sign" aria-hidden="true" data-css="left:${r.sign[0] - x}px;top:${r.sign[1] - y}px"><b data-css="font-size:${r.sign[2]}px">${r.t}</b><span>${r.s}</span></span><span class="pss-plate" aria-hidden="true" data-css="${px([r.plate[0] - x, r.plate[1] - y, r.plate[2], r.plate[3]])}">${r.b}${ARW}</span></a>`; }).join('')}`;
     put(root).html = `
 <main class="pss-home">
  <h1 class="pss-sr">Platform Studio. ${esc(hello)}. Choose a room to begin.</h1>
  <div class="pss-hall">
   <button class="pss-find" type="button">${LENS}Find anything</button>
   <div class="pss-stage">
-   <img class="pss-bg" alt="" src="${I}studio-1900.webp" srcset="${I}studio-1900.webp 1900w, ${I}studio-3200.webp 3200w" sizes="134vw">
-   <svg class="pss-ic" data-css="left:0;top:0" width="1792" height="1008" viewBox="0 0 1792 1008" aria-hidden="true">${PANELS.map((p, i) => `<g data-css="--i:${i}" transform="translate(${X(p[1], 40)} ${X(p[2], 484)}) skewY(${p[4]}) scale(${p[3] / K / 48 * p[5]} ${p[3] / K / 48}) translate(-24 -24)">${IC[p[0]]}</g>`).join('')}</svg>
-   <svg class="pss-sc" data-css="left:0;top:0" width="1792" height="1008" viewBox="0 0 1792 1008" aria-hidden="true">${SCENES.map((p, i) => `<g data-css="--i:${i + 3}" transform="translate(${X(p[0], 40)} ${X(p[1], 484)}) scale(${p[2] / K}) translate(-50 -65)">${p[3]}</g>`).join('')}</svg>
-   <svg class="pss-board" data-css="left:0;top:0" width="1792" height="1008" viewBox="0 0 1792 1008" aria-hidden="true"><g transform="translate(864 484) scale(${1 / K})"><g class="grid">${Array.from({ length: 24 }, (_, i) => `<path d="M${290 + i * 40} 286v218"/>`).join('')}${[1, 2, 3, 4, 5].map(i => `<path d="M268 ${286 + i * 38}h976"/>`).join('')}</g><rect class="zone" x="500" y="294" width="384" height="192" rx="14"/><rect class="zone z2" x="770" y="302" width="106" height="176" rx="10"/><g class="wires">${WIRES.map(d => `<path d="${d}"/>`).join('')}</g><g class="run">${WIRES.map((d, i) => `<path pathLength="100" data-css="--i:${[0, 0, 1, 1, 2, 2, 2.6, 1.8, 3, 3, 4, 4, 5, 5, 5][i]}" d="${d}"/>`).join('')}</g><g class="nodes">${NODES.map(n => `<g transform="translate(${n[0]} ${n[1]})">${SHAPE[n[2]]}</g>`).join('')}</g><path class="more" d="M1172 330h42M1172 390h28M1172 450h36"/></g></svg>
-   <div class="pss-film" data-css="${px([X(378, 864), X(301, 24), 877 / K, 418 / K])}"><img alt="" src="${I}cinema.webp"></div>
-   <img alt="" src="${I}people.webp" data-css="${px([296.13, 659.05, 590.29, 320.19])}">
-   <img alt="" src="${I}heads.webp" data-css="${px([1045.54, 330.51, 435.60, 49.11])}">
-   <img alt="" src="${I}team.webp" data-css="${px([1045.54, 705.70, 351.62, 27.01])}">
-   ${ORDER.map(k => `<div class="pss-dim" data-k="${k}" data-css="${px(ROOMS[k].box)}"></div><div class="pss-lit" data-k="${k}" data-css="${px(ROOMS[k].box)}"></div>`).join('')}
-   <div class="pss-w pss-w1" aria-hidden="true">${esc(hello)}</div><div class="pss-w pss-w2" aria-hidden="true">Choose a room to begin</div>
-   ${ORDER.map(k => { const r = ROOMS[k], [x, y] = r.box; return `<a class="pss-room" data-k="${k}" href="${esc(href(k))}" aria-label="${r.t}. ${r.s}. ${r.b}" data-css="${px(r.box)}"><span class="pss-sign" aria-hidden="true" data-css="left:${r.sign[0] - x}px;top:${r.sign[1] - y}px"><b data-css="font-size:${r.sign[2]}px">${r.t}</b><span>${r.s}</span></span><span class="pss-plate" aria-hidden="true" data-css="${px([r.plate[0] - x, r.plate[1] - y, r.plate[2], r.plate[3]])}">${r.b}${ARW}</span></a>`; }).join('')}
+   <img class="pss-bg" alt="" src="${I}building-2200.webp" srcset="${I}building-2200.webp 2200w, ${I}building-3840.webp 3840w" sizes="136vw">
+   ${floor('down', lower)}
+   ${floor('up', upper)}
+   ${ORDER.map(k => { const b = ROOMS[k].box, [x, y, s] = floorOf(k); return `<div class="pss-lit" data-k="${k}" data-css="${px([x + b[0] * s, y + b[1] * s, b[2] * s, b[3] * s])}"></div>`; }).join('')}
   </div>
   <div class="pss-cover"></div>
  </div>
@@ -108,10 +116,10 @@
     // fit the picture to any window
     function fit() {
       const w = root.clientWidth, h = root.clientHeight; if (!w || !h) return;
-      const narrow = w < 720 || w / h < 1.02; root.classList.toggle('pss-narrow', narrow); if (narrow) return;
-      k = Math.min(w / 1716, h / 972); ox = (w - 1792 * k) / 2; oy = Math.max(0, (h - 972 * k) * .5) - 1 * k;
+      const narrow = w < 720 || w / h < 1.2; root.classList.toggle('pss-narrow', narrow); if (narrow) return;
+      k = Math.min(Math.max(Math.min(w / 1690, h / 826), w / 1792), h / 750); const see = h / k; ox = w / 2 - (871 + 25 * Math.min(1, Math.max(0, (w / k - 1690) / 102))) * k; oy = h / 2 - (434 + (see - 826) * (see > 826 ? .2 : .12)) * k;
       stage.style.transform = `translate(${ox}px,${oy}px) scale(${k})`;
-      const f = hall.querySelector('.pss-find'), size = Math.max(15, Math.min(20, 19 * k)); f.style.fontSize = size + 'px'; f.style.height = Math.max(36, Math.min(48, 46 * k)) + 'px'; f.style.right = Math.max(8, w - (ox + 1712 * k) - 4) + 'px'; f.style.top = Math.max(4, oy + 31 * k - parseFloat(f.style.height) / 2) + 'px';
+      const f = hall.querySelector('.pss-find'), size = Math.max(15, Math.min(20, 19 * k)); f.style.fontSize = size + 'px'; f.style.height = Math.max(36, Math.min(48, 46 * k)) + 'px'; f.style.right = '16px'; f.style.top = '14px';
     }
     const ro = new ResizeObserver(fit); ro.observe(root); fit();
 
@@ -136,8 +144,8 @@
     // the chosen room grows to fill the window
     function enter(id) {
       if (busy) return; if (calm.matches) return go(id);
-      busy = true; const [x, y, w, h] = id === 'tour' ? [X(378, 864), X(301, 24), 877 / K, 400 / K] : ROOMS[id].box, W = root.clientWidth, H = root.clientHeight, s = Math.max(W / w, H / h) * 1.03;
-      cover.style.background = id === 'tour' ? '#01030b' : ROOMS[id].deep; stage.style.transition = 'transform .56s cubic-bezier(.6,.02,.3,1)'; stage.style.transform = `translate(${W / 2 - (x + w / 2) * s}px,${H / 2 - (y + h / 2) * s}px) scale(${s})`; cover.style.opacity = 1; hall.querySelector('.pss-find').style.visibility = 'hidden';
+      busy = true; const [x, y, w, h] = id === 'tour' ? [X(378, 864), X(301, 24), 877 / K, 400 / K] : ROOMS[id].box, W = root.clientWidth, H = root.clientHeight, [fx, fy, fs] = floorOf(id), s = Math.max(W / w, H / h) * 1.03 / fs;
+      cover.style.background = id === 'tour' ? '#01030b' : ROOMS[id].deep; stage.style.transition = 'transform .56s cubic-bezier(.6,.02,.3,1)'; stage.style.transform = `translate(${W / 2 - (fx + (x + w / 2) * fs) * s}px,${H / 2 - (fy + (y + h / 2) * fs) * s}px) scale(${s})`; cover.style.opacity = 1; hall.querySelector('.pss-find').style.visibility = 'hidden';
       setTimeout(() => { go(id); setTimeout(reset, id === 'tour' ? 760 : 60); }, 570);
     }
     function reset() { if (!busy) return; busy = false; stage.style.transition = ''; cover.style.transition = 'none'; cover.style.opacity = 0; hall.querySelector('.pss-find').style.visibility = ''; fit(); hot(''); setTimeout(() => { cover.style.transition = ''; }, 50); }

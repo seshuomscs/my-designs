@@ -1,6 +1,6 @@
 # Platform Studio
 
-The studio home, the Products and Systems rooms, and the payment tour. One page for a Python web app. No build step, no React, and nothing is loaded from the internet.
+The studio home (a two-floor building with a room for each part), the Products and Systems rooms, and the payment tour. One page for a Python web app. No build step, no React, and nothing is loaded from the internet.
 
 ## See it now, without Python
 1. On the main page of this repository choose **Code**, then **Download ZIP**, and unzip it.
@@ -14,6 +14,8 @@ The tour has sound. It is best with headphones.
 3. Add the route from `example_app.py`, and pass the signed-in person's first name as `user_name`.
 
 To try it first, run `pip install flask`, then `python example_app.py`, and open `http://localhost:8000/platform-studio`.
+
+**Updating from an earlier copy?** After replacing the folder, refresh once with Ctrl+F5, so the browser does not keep the old home page.
 
 **Not Flask?** Change one line at the top of the template.
 - FastAPI: `{% set studio = url_for('static', path='platform-studio') %}`
