@@ -1,0 +1,10 @@
+# Card Directory: what is inside
+sample: true
+boxes:
+  - { id: region, name: Region, kind: region }
+parts:
+  - { id: api, name: Card API, kind: service, at: [2, 1], in: region, calls: { copy: looks up } }
+  - { id: copy, name: Card ranges, kind: cache, at: [3, 1], in: region }
+  - { id: files, name: Network files, kind: storage, at: [1, 2], in: region }
+  - { id: loader, name: File loader, kind: job, at: [2, 2], in: region, calls: { files: reads, store: saves } }
+  - { id: store, name: Card records, kind: database, at: [3, 2], in: region, tells: { copy: refreshes } }

@@ -1,0 +1,6 @@
+# Event Handling: what is inside
+sample: true
+parts:
+  - { id: topic, name: Payment events, kind: topic, at: [1, 1], tells: { sorter: "" } }
+  - { id: sorter, name: Event sorter, kind: service, at: [2, 1], calls: { history: keeps }, tells: { alerts: "", fees-service: "" } }
+  - { id: history, name: Event history, kind: storage, at: [2, 2] }

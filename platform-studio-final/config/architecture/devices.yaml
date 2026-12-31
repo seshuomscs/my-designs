@@ -1,0 +1,7 @@
+# Device Check: what is inside
+sample: true
+boxes:
+  - { id: zone, name: Locked zone, kind: secure }
+parts:
+  - { id: api, name: Device API, kind: service, at: [1, 1], in: zone, calls: { list: "is it known?", keys-service: checks its key } }
+  - { id: list, name: Known devices, kind: database, at: [1, 2], in: zone }

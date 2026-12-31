@@ -1,0 +1,10 @@
+# Capture: what is inside
+sample: true
+boxes:
+  - { id: region, name: Region, kind: region }
+  - { id: cluster, name: Container cluster, kind: cluster, in: region }
+parts:
+  - { id: door, name: Load balancer, kind: entry, at: [1, 1], in: region, calls: { api: HTTPS } }
+  - { id: api, name: Capture API, kind: service, at: [2, 1], in: cluster, calls: { lock: "" } }
+  - { id: lock, name: Amount lock, kind: service, at: [3, 1], in: cluster, line: Fixes the final amount, calls: { store: saves }, tells: { clearing: ready to clear, events: payment captured } }
+  - { id: store, name: Captures, kind: database, at: [3, 2], in: region }

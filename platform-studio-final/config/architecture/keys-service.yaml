@@ -1,0 +1,9 @@
+# Key Service: what is inside
+sample: true
+boxes:
+  - { id: zone, name: Locked zone, kind: secure }
+parts:
+  - { id: api, name: Key API, kind: service, at: [1, 1], in: zone, calls: { keys: uses } }
+  - { id: keys, name: Master keys, kind: secret, tech: Hardware, at: [2, 1], in: zone }
+  - { id: turn, name: Key changer, kind: job, tech: On a schedule, at: [2, 2], in: zone, calls: { keys: replaces, log: writes } }
+  - { id: log, name: Key history, kind: database, at: [1, 2], in: zone }

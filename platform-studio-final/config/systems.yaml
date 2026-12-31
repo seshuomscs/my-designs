@@ -1,0 +1,110 @@
+# The systems on the platform. Each one gets an object and a name here.
+# What is inside a system is in architecture/<its id>.yaml
+#
+# id       a short name with no spaces. The architecture file has the same name
+# full     the long name, if the name is short for something
+# color    color of its platform
+# place    front or right of the big platform
+# picture  the 3D object: gate, till, refund, magnifier, gauge, phone, checkout-page, device, sorter, card-digits,
+#          vault, bell, truck, two-banks, slice, shop, globe. Leave it out and you get a plain block
+# systems  give a system its own systems and they stand on it as subsystems
+# explore  links to other pages. Works for every system and every part. Add url: to make a link open
+# facts    short facts, like  facts: { Owner: Routing team, Runs in: Two regions }
+#
+# Put words with a comma, colon or question mark in "quotes".
+name: The platform
+line: Every system we run, and how they work together
+explore:
+  - { kind: document, name: Architecture overview, line: The full picture in one document }
+  - { kind: api, name: API catalog, line: Every API the platform offers }
+  - { kind: event, name: Event catalog, line: What each system announces }
+  - { kind: decision, name: Decision records, line: Why we built it this way }
+outside:
+  - { id: merchants, name: Merchants, side: left, picture: shop, calls: [authorization, capture, refund, verification] }
+  - { id: networks, name: Card networks, side: right, picture: globe }
+
+systems:
+  - id: core
+    name: Core Gateway
+    color: "#12906f"
+    line: Takes every payment request and sees it through
+    explore:
+      - { kind: document, name: Core Gateway overview, line: What it does and who it works with }
+      - { kind: api, name: API reference, line: Every request it accepts }
+      - { kind: dashboard, name: Live dashboard, line: Traffic and health right now }
+      - { kind: runbook, name: Run book, line: What to do when something is down }
+    systems:
+      - id: authorization
+        name: Authorization
+        picture: gate
+        line: Takes a payment request and returns the answer
+      - id: capture
+        name: Capture
+        picture: till
+        line: Collects the money for an approved payment
+      - id: refund
+        name: Refund
+        picture: refund
+        line: Sends money back to the customer
+      - id: verification
+        name: Verification
+        picture: magnifier
+        line: Checks a card is real without taking money
+      - id: risk
+        name: Risk & Fraud
+        picture: gauge
+        line: Scores how risky a payment looks
+      - id: wallet
+        name: Wallet Opener
+        picture: phone
+        line: Opens a wallet payment and takes out the card details
+      - id: page-lock
+        name: Page Encryption
+        picture: checkout-page
+        line: Unlocks card numbers that were locked on the checkout page
+      - id: devices
+        name: Device Check
+        picture: device
+        line: Makes sure the device sending a payment is one we trust
+      - id: events
+        name: Event Handling
+        picture: sorter
+        line: Picks up what happened and passes it on
+
+  - id: cards
+    name: Card Directory
+    color: "#4a5bd4"
+    picture: card-digits
+    place: front
+    line: Knows what every card is and shares it with everyone
+  - id: keys-service
+    name: Key Service
+    color: "#b9831f"
+    picture: vault
+    place: front
+    line: Keeps every key and never lets one out
+  - id: alerts
+    name: Merchant Alerts
+    color: "#c2456f"
+    picture: bell
+    place: front
+    line: Tells merchants what happened, the way they asked to hear it
+
+  - id: clearing
+    name: Clearing
+    color: "#d96a2b"
+    picture: truck
+    place: right
+    line: Sends the day’s captured payments to the networks
+  - id: rates-service
+    name: Rate Finder
+    color: "#27829b"
+    picture: two-banks
+    place: right
+    line: Works out the fee the shop’s bank pays the card’s bank
+  - id: fees-service
+    name: Fee Calculator
+    color: "#7a4fc9"
+    picture: slice
+    place: right
+    line: Calculates what the networks charge

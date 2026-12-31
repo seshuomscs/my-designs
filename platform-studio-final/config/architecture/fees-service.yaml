@@ -1,0 +1,7 @@
+# Fee Calculator: what is inside
+sample: true
+parts:
+  - { id: inbox, name: Payment events, kind: queue, at: [1, 1], tells: { calc: "" } }
+  - { id: calc, name: Fee calculator, kind: service, at: [2, 1], calls: { table: looks up, results: saves } }
+  - { id: table, name: Fee table, kind: database, at: [2, 2] }
+  - { id: results, name: Fees, kind: database, at: [3, 1] }

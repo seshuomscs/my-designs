@@ -1,0 +1,26 @@
+# Authorization: what is inside
+sample: true
+boxes:
+  - { id: region, name: Region, kind: region }
+  - { id: cluster, name: Container cluster, kind: cluster, in: region }
+  - { id: data, name: Data, kind: data, in: region }
+parts:
+  - { id: door, name: Load balancer, kind: entry, at: [1, 2], in: region, calls: { api: HTTPS } }
+  - { id: api, name: Payment API, kind: service, at: [2, 2], in: cluster, calls: { reader: "", devices: "" } }
+  - id: reader
+    name: Request reader
+    kind: service
+    at: [2, 3]
+    in: cluster
+    line: Turns any kind of request into one common shape
+    calls: { flow: "", page-lock: "", wallet: "" }
+    boxes:
+      - { id: app, name: Request reader service, kind: cluster }
+    parts:
+      - { id: endpoint, name: Endpoint, kind: module, at: [1, 1], in: app, calls: { type: "" } }
+      - { id: type, name: Type finder, kind: module, at: [2, 1], in: app, calls: { shape: "wallet or card?" } }
+      - { id: shape, name: Common shape, kind: module, at: [3, 1], in: app, calls: { flow: one shape } }
+      - { id: rules, name: Field rules, kind: file, at: [2, 2], in: app, tells: { type: "" } }
+  - { id: flow, name: Payment flow, kind: service, at: [3, 2], in: cluster, calls: { sender: "", store: saves, risk: "", cards: "" } }
+  - { id: sender, name: Network sender, kind: service, at: [3, 1], in: cluster, calls: { networks: asks for approval } }
+  - { id: store, name: Payments, kind: database, at: [4, 3], in: data, tells: { events: payment answered } }

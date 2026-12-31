@@ -1,0 +1,8 @@
+# Wallet Opener: what is inside
+sample: true
+boxes:
+  - { id: zone, name: Locked zone, kind: secure }
+parts:
+  - { id: api, name: Wallet API, kind: service, at: [1, 1], in: zone, calls: { opener: "" } }
+  - { id: opener, name: Wallet opener, kind: service, at: [2, 1], in: zone, calls: { keys-service: uses a key, certs: reads } }
+  - { id: certs, name: Certificates, kind: secret, at: [2, 2], in: zone }

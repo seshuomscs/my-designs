@@ -1,0 +1,7 @@
+# Verification: what is inside
+sample: true
+boxes:
+  - { id: cluster, name: Container cluster, kind: cluster }
+parts:
+  - { id: api, name: Verification API, kind: service, at: [1, 1], in: cluster, calls: { checks: "" } }
+  - { id: checks, name: Card checks, kind: service, at: [2, 1], in: cluster, calls: { networks: "is this card good?", cards: card facts } }

@@ -6,7 +6,6 @@
   const K = 1792 / 880, X = (v, o) => o + v / K;
   const ARW = '<svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9h14M10.5 3.5 16 9l-5.5 5.5"/></svg>';
   const LENS = '<svg width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M12.500 12.500 16 16"/></svg>';
-  const PLUS = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>';
   // icons on a 48 x 48 grid
   const IC = {
     wallet: '<path d="M7 15h31a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H11a5 5 0 0 1-5-5V13a4 4 0 0 1 3-4l23-5v11"/><path d="M42 24h-8a4 4 0 0 0 0 8h8"/>',
@@ -18,7 +17,6 @@
     repeat: '<path d="M8 22a16 16 0 0 1 28-9l4 4M40 7v10H30M40 26a16 16 0 0 1-28 9l-4-4M8 41V31h10"/>',
     shield: '<path d="M24 4 41 10v13c0 11-7 18-17 21C14 41 7 34 7 23V10z"/><path d="m16 24 6 6 11-12"/>'
   };
-  const SYS = '<path d="M8 8h13v13H8zM27 27h13v13H27zM21 14.500h12.500V27M14.500 21v12.500H27"/>';
   // [icon, centre x, centre y, size, skew, squeeze] of the three displays on the left wall
   const PANELS = [];
   // four small product scenes, each drawn on a 100 x 130 grid: [centre x, centre y, scale, drawing]
@@ -62,7 +60,7 @@
 
   function mount(root, o) {
     o = Object.assign({ name: '', base: '' }, o);
-    const E = window.PSProductsData, D = E ? Object.assign({}, window.PSStudioData, { products: E.groups.flatMap(g => g.items).map(p => ({ id: p.id, name: p.name, line: p.what })) }) : window.PSStudioData, B = o.base, I = B + 'img/', calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const E = window.PSProductsData, Y = window.SYSTEMS, D = { products: E.groups.flatMap(g => g.items).map(p => ({ id: p.id, name: p.name, line: p.what })), systems: Y ? Y.systems.flatMap(n => [n].concat(n.systems || [])).map(n => ({ id: n.id, name: n.name, line: n.line || n.full || '' })) : [] }, B = o.base, I = B + 'img/', calm = matchMedia('(prefers-reduced-motion: reduce)');
     const hello = o.name ? 'Welcome, ' + o.name : 'Welcome', href = k => '#' + k;
     let first = true; try { first = !localStorage.getItem('pss-seen'); localStorage.setItem('pss-seen', '1'); } catch (e) {}
     root.classList.add('pss');
@@ -98,7 +96,7 @@
  </div>
 </main>
 <main class="pss-in" hidden></main>
-<main class="pss-prod" aria-label="Products" hidden><div></div></main>
+<main class="pss-prod" aria-label="Products" hidden><div></div></main><main class="pss-sys" aria-label="Systems" hidden><div></div></main>
 <main class="pss-tour" aria-label="The Tour" hidden></main>
 <dialog class="pss-dlg" aria-label="Find anything"><div class="pss-sf">${LENS}<input type="search" aria-label="Find a product or a system" placeholder="Find a product or a system" autocomplete="off"><button type="button">Close</button></div><div class="pss-res" aria-live="polite"></div></dialog>`;
     const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
@@ -137,41 +135,33 @@
     function enter(id) {
       if (busy) return; if (calm.matches) return go(id);
       busy = true; const [x, y, w, h] = id === 'tour' ? [X(378, 864), X(301, 24), 877 / K, 400 / K] : ROOMS[id].box, W = root.clientWidth, H = root.clientHeight, [fx, fy, fs] = floorOf(id), s = Math.max(W / w, H / h) * 1.03 / fs;
-      cover.style.background = id === 'tour' ? '#01030b' : id === 'products' && E ? '#ffffff' : ROOMS[id].deep; stage.style.transition = 'transform .56s cubic-bezier(.6,.02,.3,1)'; stage.style.transform = `translate(${W / 2 - (fx + (x + w / 2) * fs) * s}px,${H / 2 - (fy + (y + h / 2) * fs) * s}px) scale(${s})`; cover.style.opacity = 1; hall.querySelector('.pss-find').style.visibility = 'hidden';
+      cover.style.background = id === 'tour' ? '#01030b' : id === 'products' ? '#ffffff' : '#eef3f4'; stage.style.transition = 'transform .56s cubic-bezier(.6,.02,.3,1)'; stage.style.transform = `translate(${W / 2 - (fx + (x + w / 2) * fs) * s}px,${H / 2 - (fy + (y + h / 2) * fs) * s}px) scale(${s})`; cover.style.opacity = 1; hall.querySelector('.pss-find').style.visibility = 'hidden';
       setTimeout(() => { go(id); setTimeout(reset, id === 'tour' ? 760 : 60); }, 570);
     }
     function reset() { if (!busy) return; busy = false; stage.style.transition = ''; cover.style.transition = 'none'; cover.style.opacity = 0; hall.querySelector('.pss-find').style.visibility = ''; fit(); hot(''); setTimeout(() => { cover.style.transition = ''; }, 50); }
     const shown = e => { if (e.persisted) reset(); }; addEventListener('pageshow', shown);
 
-    // inside Products and Systems
-    const prod = $('.pss-prod'); let shelf;
+    // inside the rooms: Product Studio and System Studio, each made the first time someone goes in
+    const prod = $('.pss-prod'), sysm = $('.pss-sys'), out = () => { location.hash = ''; }; let shelf, world, at = '';
+    function only(id, el) { [home, inn, prod, sysm].forEach(e => { e.hidden = e !== el; }); view = id; if (video) video.pause(); }
     function products(item) {
-      if (!shelf) shelf = window.PSProducts.mount(prod.firstElementChild, { base: o.products || B + 'products/', back() { location.hash = ''; } });
-      home.hidden = true; inn.hidden = true; prod.hidden = false; view = 'products'; if (video) video.pause();
-      if (item) shelf.open(item); else shelf.close();
+      if (!shelf) shelf = window.PSProducts.mount(prod.firstElementChild, { base: o.products || B + 'products/', back: out });
+      only('products', prod); if (item) shelf.open(item); else shelf.close();
     }
-    function inside(id, item) {
-      if (id === 'products' && E) return products(item); prod.hidden = true;
-      const r = ROOMS[id], list = D[id];
-      if (view !== id) {
-        inn.style.cssText = `--deep:${r.deep};--paper:${r.paper};--img:url("${new URL(I + 'room-' + id + '.webp', document.baseURI).href}")`;
-        put(inn).html = `<div class="pss-top"><div class="pss-bar"><a class="pss-back" href="#"><svg width="20" height="20" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 9H2M7.500 3.500 2 9l5.500 5.500"/></svg>Studio</a><button class="pss-find" type="button">${LENS}Find anything</button></div><div class="pss-tt"><h1 tabindex="-1">${r.t}</h1><p>${r.s}</p></div></div>
-<div class="pss-body"><div class="pss-flt"><label><span class="pss-sr">Filter ${r.t.toLowerCase()}</span><input type="search" placeholder="Filter ${r.t.toLowerCase()}" autocomplete="off"></label><p role="status"></p></div><ul class="pss-rows">${list.map(p => `<li data-id="${p.id}"><details><summary><i><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[p.icon] || SYS}</svg></i><b>${esc(p.name)}</b><span>${esc(p.line)}</span>${PLUS}</summary><p>${esc(p.more)}</p></details></li>`).join('')}</ul><p class="pss-none" hidden></p></div>`;
-        const q = inn.querySelector('input'), st = inn.querySelector('[role=status]'), none = inn.querySelector('.pss-none');
-        const run = () => { const v = q.value.trim().toLowerCase(); let n = 0; inn.querySelectorAll('li').forEach((li, i) => { const ok = !v || (list[i].name + ' ' + list[i].line).toLowerCase().includes(v); li.hidden = !ok; n += ok; }); st.textContent = v ? n + ' of ' + list.length + ' ' + r.t.toLowerCase() : list.length + ' ' + r.t.toLowerCase(); none.hidden = n > 0; none.textContent = `No ${r.t.toLowerCase()} match “${q.value.trim()}”. Try a shorter word.`; };
-        q.addEventListener('input', run); run(); inn.querySelector('.pss-back').addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); location.hash = ''; }); inn.querySelector('.pss-find').addEventListener('click', find); inn.scrollTop = 0;
-      }
-      home.hidden = true; inn.hidden = false; const was = view; view = id; if (video) video.pause();
-      if (item) { const li = inn.querySelector(`li[data-id="${CSS.escape(item)}"]`); if (li) { const d = li.querySelector('details'); inn.querySelector('input').value = ''; inn.querySelector('input').dispatchEvent(new Event('input')); d.open = true; li.scrollIntoView({ block: 'center' }); li.querySelector('summary').focus({ preventScroll: true }); return; } }
-      if (was !== id) inn.querySelector('h1').focus({ preventScroll: true });
+    function systems(path) {
+      if (!Y) { put(inn).html = '<div class="pss-sorry"><h1 tabindex="-1">Systems is being updated</h1><p>Its config file needs a fix before it can be shown. The rest of the studio works as usual.</p><a href="#">Back to the studio</a></div>'; only('systems', inn); inn.querySelector('h1').focus({ preventScroll: true }); return; }
+      only('systems', sysm); at = path.join('/');
+      // the address follows the place on the map, so any place can be shared or refreshed
+      const fresh = !world; if (fresh) world = window.PSSystems.mount(sysm.firstElementChild, { config: Y, back: out, opening: o.opening, place(p, name) { if (view !== 'systems') return; const h = p.join('/'); document.title = (p.length ? name : 'Systems') + ' · Platform Studio'; if (h !== at) { at = h; history.replaceState(null, '', '#systems' + (h ? '/' + h : '')); } } });
+      if (!fresh || path.length) world.show(path);
     }
     let begun = false;
     function route() {
-      const [id, item] = location.hash.slice(1).split('/'), from = view;
+      const [id, ...path] = decodeURIComponent(location.hash.slice(1)).split('/').filter(Boolean), from = view;
       if (id !== 'tour' && trip) { trip.destroy(); trip = null; tour.hidden = true; }
-      if (id === 'tour') { if (trip) return; last = view = id; if (video) video.pause(); inn.hidden = true; prod.hidden = true; tour.hidden = false; document.title = 'The Tour · Platform Studio'; trip = window.PSTour.mount(tour, { base: B, name: o.name, exit() { location.hash = ''; } }); setTimeout(() => { if (view === 'tour') home.hidden = true; }, 700); }
-      else if (D[id]) { last = id; inside(id, item); document.title = ROOMS[id].t + ' · Platform Studio'; }
-      else { view = ''; inn.hidden = true; prod.hidden = true; if (shelf) shelf.close(); home.hidden = false; document.title = 'Platform Studio'; if (busy) reset(); fit(); if (begun && from) { const a = $((root.classList.contains('pss-narrow') ? '.pss-card' : '.pss-room') + `[data-k="${from}"]`); if (a) a.focus({ preventScroll: false }); } }
+      if (id === 'tour') { if (trip) return; last = view = id; if (video) video.pause(); inn.hidden = true; prod.hidden = true; sysm.hidden = true; tour.hidden = false; document.title = 'The Tour · Platform Studio'; trip = window.PSTour.mount(tour, { base: B, name: o.name, exit() { location.hash = ''; } }); setTimeout(() => { if (view === 'tour') home.hidden = true; }, 700); }
+      else if (D[id]) { last = id; document.title = ROOMS[id].t + ' · Platform Studio'; if (id === 'products') products(path[0]); else systems(path); }
+      else { view = ''; inn.hidden = true; prod.hidden = true; sysm.hidden = true; if (shelf) shelf.close(); home.hidden = false; document.title = 'Platform Studio'; if (busy) reset(); fit(); if (begun && from) { const a = $((root.classList.contains('pss-narrow') ? '.pss-card' : '.pss-room') + `[data-k="${from}"]`); if (a) a.focus({ preventScroll: false }); } }
       begun = true;
     }
     addEventListener('hashchange', route); route();
@@ -185,10 +175,10 @@
     }
     function find() { box.value = ''; hits(); dlg.showModal(); box.focus(); }
     $$('.pss-home .pss-find').forEach(b => b.addEventListener('click', find)); box.addEventListener('input', hits);
-    box.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = res.querySelector('a'); if (a) a.click(); } });
+    box.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const a = res.querySelector('a'); if (a) a.click(); } });
     dlg.querySelector('button').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     res.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); dlg.close(); if (location.hash === a.getAttribute('href')) route(); else location.hash = a.getAttribute('href'); });
-    return { destroy() { if (trip) trip.destroy(); if (shelf) shelf.destroy(); ro.disconnect(); removeEventListener('hashchange', route); removeEventListener('pageshow', shown); root.innerHTML = ''; } };
+    return { destroy() { if (trip) trip.destroy(); if (shelf) shelf.destroy(); if (world) world.destroy(); ro.disconnect(); removeEventListener('hashchange', route); removeEventListener('pageshow', shown); root.innerHTML = ''; } };
   }
   window.PSStudio = { mount };
 })();

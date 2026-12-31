@@ -1,0 +1,9 @@
+# Risk & Fraud: what is inside
+sample: true
+boxes:
+  - { id: cluster, name: Container cluster, kind: cluster }
+parts:
+  - { id: api, name: Score API, kind: service, at: [1, 1], in: cluster, calls: { rules: "", model: "" } }
+  - { id: rules, name: Risk rules, kind: service, at: [2, 1], in: cluster }
+  - { id: model, name: Scoring model, kind: service, at: [2, 2], in: cluster, calls: { signals: reads } }
+  - { id: signals, name: Recent signals, kind: cache, at: [3, 2] }

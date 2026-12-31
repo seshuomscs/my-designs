@@ -1,0 +1,7 @@
+# Page Encryption: what is inside
+sample: true
+boxes:
+  - { id: zone, name: Locked zone, kind: secure }
+parts:
+  - { id: api, name: Page Encryption API, kind: service, at: [1, 1], in: zone, calls: { unlock: "" } }
+  - { id: unlock, name: Card unlocker, kind: service, at: [2, 1], in: zone, calls: { keys-service: uses a key } }

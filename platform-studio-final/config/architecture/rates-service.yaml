@@ -1,0 +1,6 @@
+# Rate Finder: what is inside
+sample: true
+parts:
+  - { id: api, name: Rate API, kind: service, at: [1, 1], calls: { match: "" } }
+  - { id: match, name: Rate matcher, kind: service, at: [2, 1], calls: { rates: looks up, cards: card facts } }
+  - { id: rates, name: Rate table, kind: database, at: [2, 2] }

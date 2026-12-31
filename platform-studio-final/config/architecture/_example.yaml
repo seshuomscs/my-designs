@@ -1,0 +1,55 @@
+# HOW TO WRITE AN ARCHITECTURE
+# 1. Copy this file. Name it after the system's id in systems.yaml, like clearing.yaml
+# 2. Change the parts below. Save. Refresh the page.
+# Files that start with _ are never shown, so this one is safe to keep.
+
+# Shows a small "Sample diagram" mark. Delete this line when the picture is real.
+sample: true
+
+# BOXES go around parts. A box can sit in another box with  in:
+#   kind: region (also account, vpc, network), cluster (also eks, namespace), data, secure
+boxes:
+  - { id: region, name: Region, kind: region }
+  - { id: cluster, name: Container cluster, kind: cluster, in: region }
+
+# PARTS are the pieces. The first one is where callers arrive.
+#   name    what people read. id is made from it: "Payment API" becomes payment-api
+#   kind    the shape. Use the word you know:
+#             entry     load-balancer, alb, api-gateway, waf
+#             service   api, eks, pod, lambda
+#             job       batch, cron
+#             cache     redis
+#             database  oracle, postgres, dynamodb, cassandra
+#             storage   s3, files
+#             topic     kafka, sns
+#             queue     sqs, mq
+#             secret    hsm, certificate
+#             file      config
+#             module    component
+#             external  vendor, or any system that is not on the platform
+#   in      the box it sits in
+#   calls   asks and waits for an answer (solid line)
+#   tells   announces and moves on (dashed line)
+#             { orders: saves }   writes "saves" on the line
+#             [orders, cache]     no words on the lines
+#             Use a part's id, or the id of any system in systems.yaml to make a doorway to it
+#   tech    small words under the name
+#   at      [column, row], only if you want to choose the place yourself. Leave it out and the page finds one
+parts:
+  - { name: Load balancer, kind: alb, in: region, calls: { payment-api: HTTPS } }
+  - { name: Payment API, kind: eks, tech: Java, in: cluster, calls: { orders: saves, keys-service: gets a key }, tells: { order-events: order saved } }
+  - { name: Orders, kind: oracle, in: region }
+  - { name: Order events, kind: kafka, in: region }
+
+  # A part can open too. Give it its own parts.
+  - name: Checker
+    kind: service
+    in: cluster
+    line: One sentence that people read when they open it
+    calls: { orders: reads }
+    facts: { Owner: Payments team }
+    explore:
+      - { kind: document, name: Design document, line: How it works, url: "https://example.com" }
+    parts:
+      - { name: Reader, kind: module, calls: [rules] }
+      - { name: Rules, kind: file }

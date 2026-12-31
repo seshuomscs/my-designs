@@ -11,15 +11,19 @@
 <link rel="stylesheet" href="{{ studio }}/studio.css">
 <link rel="stylesheet" href="{{ studio }}/tour.css">
 <link rel="stylesheet" href="{{ studio }}/products/explorer.css">
+<link rel="stylesheet" href="{{ studio }}/systems/system.css">
 </head>
 <body>
 <div id="studio" data-name="{{ user_name or '' }}" data-base="{{ studio }}/"></div>
 <script src="{{ studio }}/settings.js"></script>
-<script src="{{ studio }}/data.js"></script>
 <script src="{{ studio }}/products/icons.js"></script>
 <script src="{{ studio }}/products/products.js"></script>
 <script src="{{ studio }}/products/stories.js"></script>
 <script src="{{ studio }}/products/explorer.js"></script>
+<script src="{{ studio }}/systems/icons.js"></script>
+<script src="{{ studio }}/systems/objects.js"></script>
+<script src="{{ url_for('platform_studio_systems') }}"></script>
+<script src="{{ studio }}/systems/system.js"></script>
 <script src="{{ studio }}/tour-film.js"></script>
 <script src="{{ studio }}/tour.js"></script>
 <script src="{{ studio }}/studio.js"></script>

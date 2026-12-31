@@ -1,0 +1,9 @@
+# Clearing: what is inside
+sample: true
+boxes:
+  - { id: region, name: Region, kind: region }
+parts:
+  - { id: inbox, name: Inbox, kind: queue, at: [1, 1], in: region, tells: { builder: "" } }
+  - { id: builder, name: File builder, kind: job, at: [2, 1], in: region, calls: { files: writes, rates-service: "which rate?" } }
+  - { id: files, name: Clearing files, kind: storage, at: [2, 2], in: region }
+  - { id: sender, name: File sender, kind: job, at: [3, 2], in: region, calls: { files: reads, networks: sends the file } }

@@ -1,0 +1,7 @@
+# Merchant Alerts: what is inside
+sample: true
+parts:
+  - { id: inbox, name: Inbox, kind: queue, at: [1, 1], tells: { match: "" } }
+  - { id: match, name: Subscription matcher, kind: service, at: [2, 1], calls: { subs: "who wants this?" }, tells: { sender: "" } }
+  - { id: subs, name: Subscriptions, kind: database, at: [2, 2] }
+  - { id: sender, name: Sender, kind: service, at: [3, 1], tells: { merchants: webhook } }
