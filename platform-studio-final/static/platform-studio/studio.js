@@ -20,18 +20,9 @@
   };
   const SYS = '<path d="M8 8h13v13H8zM27 27h13v13H27zM21 14.500h12.500V27M14.500 21v12.500H27"/>';
   // [icon, centre x, centre y, size, skew, squeeze] of the three displays on the left wall
-  const PANELS = [['wallet', 232, 362, 90, 9, .9], ['card', 368, 368, 80, 8.5, .9], ['person', 484, 374, 70, 8, .9]];
+  const PANELS = [];
   // four small product scenes, each drawn on a 100 x 130 grid: [centre x, centre y, scale, drawing]
-  const SCENES = [
-    // pay with the wallet on a phone
-    [687, 385, 1, '<rect x="24" y="6" width="54" height="104" rx="10"/><path d="M44 14h14"/><rect class="f" x="32" y="30" width="38" height="25" rx="4"/><path class="k" d="M32 38h38"/><circle class="g" cx="51" cy="80" r="13"/><path class="kg" d="m45 80 4.500 4.500 8-9"/><path d="M87 42c5 8 5 18 0 26M95 35c8 13 8 27 0 40"/>'],
-    // a card becomes a secure token
-    [850, 412, .98, '<rect class="f" x="19" y="6" width="62" height="40" rx="5"/><path class="k" d="M19 18h62"/><path class="k" d="M27 34h16"/><path class="d" d="M50 53v13"/><path d="m44 62 6 6 6-6"/><path d="M50 74 75 87v26L50 126 25 113V87z"/><path class="g" d="M50 90a7 7 0 0 1 3 13.300V111h-6v-7.700A7 7 0 0 1 50 90z"/>'],
-    // money goes back
-    [1028, 412, .98, '<path class="f" d="M24 6h44v72l-7.300-6-7.300 6-7.400-6-7.300 6-7.300-6-7.400 6z"/><path class="k" d="M33 21h26M33 34h26M33 47h15"/><path d="M83 84a25 25 0 1 1-10-20"/><path d="M76 50v15H61"/><circle class="b" cx="59" cy="84" r="15"/><path class="kb" d="M65 78.500a7.500 7.500 0 1 0 0 11M59 73v3.500M59 91.500V95"/>'],
-    // the same payment, every month
-    [1194, 374, .98, '<rect x="14" y="18" width="72" height="68" rx="7"/><path class="f" d="M14 38V25a7 7 0 0 1 7-7h58a7 7 0 0 1 7 7v13z"/><path d="M32 9v16M68 9v16"/><path class="t" d="M29 51h.1M43 51h.1M57 51h.1M71 51h.1M29 63h.1M57 63h.1M71 63h.1M29 75h.1M43 75h.1M57 75h.1"/><circle class="b" cx="43" cy="63" r="7"/><path d="M35 104a16 16 0 0 1 28-6M65 108a16 16 0 0 1-28 6"/><path d="M64 88v11H53M36 124v-11h11"/>']
-  ];
+  const SCENES = [];
   // the board in the Systems room: a general picture of a payment platform. No names, so it never goes out of date
   const NODES = [ // [x, y, shape]
     [312, 344, 'phone'], [312, 436, 'web'], [420, 390, 'door'],
@@ -71,7 +62,7 @@
 
   function mount(root, o) {
     o = Object.assign({ name: '', base: '' }, o);
-    const D = window.PSStudioData, B = o.base, I = B + 'img/', calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const E = window.PSProductsData, D = E ? Object.assign({}, window.PSStudioData, { products: E.groups.flatMap(g => g.items).map(p => ({ id: p.id, name: p.name, line: p.what })) }) : window.PSStudioData, B = o.base, I = B + 'img/', calm = matchMedia('(prefers-reduced-motion: reduce)');
     const hello = o.name ? 'Welcome, ' + o.name : 'Welcome', href = k => '#' + k;
     let first = true; try { first = !localStorage.getItem('pss-seen'); localStorage.setItem('pss-seen', '1'); } catch (e) {}
     root.classList.add('pss');
@@ -107,6 +98,7 @@
  </div>
 </main>
 <main class="pss-in" hidden></main>
+<main class="pss-prod" aria-label="Products" hidden><div></div></main>
 <main class="pss-tour" aria-label="The Tour" hidden></main>
 <dialog class="pss-dlg" aria-label="Find anything"><div class="pss-sf">${LENS}<input type="search" aria-label="Find a product or a system" placeholder="Find a product or a system" autocomplete="off"><button type="button">Close</button></div><div class="pss-res" aria-live="polite"></div></dialog>`;
     const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
@@ -145,14 +137,21 @@
     function enter(id) {
       if (busy) return; if (calm.matches) return go(id);
       busy = true; const [x, y, w, h] = id === 'tour' ? [X(378, 864), X(301, 24), 877 / K, 400 / K] : ROOMS[id].box, W = root.clientWidth, H = root.clientHeight, [fx, fy, fs] = floorOf(id), s = Math.max(W / w, H / h) * 1.03 / fs;
-      cover.style.background = id === 'tour' ? '#01030b' : ROOMS[id].deep; stage.style.transition = 'transform .56s cubic-bezier(.6,.02,.3,1)'; stage.style.transform = `translate(${W / 2 - (fx + (x + w / 2) * fs) * s}px,${H / 2 - (fy + (y + h / 2) * fs) * s}px) scale(${s})`; cover.style.opacity = 1; hall.querySelector('.pss-find').style.visibility = 'hidden';
+      cover.style.background = id === 'tour' ? '#01030b' : id === 'products' && E ? '#ffffff' : ROOMS[id].deep; stage.style.transition = 'transform .56s cubic-bezier(.6,.02,.3,1)'; stage.style.transform = `translate(${W / 2 - (fx + (x + w / 2) * fs) * s}px,${H / 2 - (fy + (y + h / 2) * fs) * s}px) scale(${s})`; cover.style.opacity = 1; hall.querySelector('.pss-find').style.visibility = 'hidden';
       setTimeout(() => { go(id); setTimeout(reset, id === 'tour' ? 760 : 60); }, 570);
     }
     function reset() { if (!busy) return; busy = false; stage.style.transition = ''; cover.style.transition = 'none'; cover.style.opacity = 0; hall.querySelector('.pss-find').style.visibility = ''; fit(); hot(''); setTimeout(() => { cover.style.transition = ''; }, 50); }
     const shown = e => { if (e.persisted) reset(); }; addEventListener('pageshow', shown);
 
     // inside Products and Systems
+    const prod = $('.pss-prod'); let shelf;
+    function products(item) {
+      if (!shelf) shelf = window.PSProducts.mount(prod.firstElementChild, { base: o.products || B + 'products/', back() { location.hash = ''; } });
+      home.hidden = true; inn.hidden = true; prod.hidden = false; view = 'products'; if (video) video.pause();
+      if (item) shelf.open(item); else shelf.close();
+    }
     function inside(id, item) {
+      if (id === 'products' && E) return products(item); prod.hidden = true;
       const r = ROOMS[id], list = D[id];
       if (view !== id) {
         inn.style.cssText = `--deep:${r.deep};--paper:${r.paper};--img:url("${new URL(I + 'room-' + id + '.webp', document.baseURI).href}")`;
@@ -170,9 +169,9 @@
     function route() {
       const [id, item] = location.hash.slice(1).split('/'), from = view;
       if (id !== 'tour' && trip) { trip.destroy(); trip = null; tour.hidden = true; }
-      if (id === 'tour') { if (trip) return; last = view = id; if (video) video.pause(); inn.hidden = true; tour.hidden = false; document.title = 'The Tour · Platform Studio'; trip = window.PSTour.mount(tour, { base: B, name: o.name, exit() { location.hash = ''; } }); setTimeout(() => { if (view === 'tour') home.hidden = true; }, 700); }
+      if (id === 'tour') { if (trip) return; last = view = id; if (video) video.pause(); inn.hidden = true; prod.hidden = true; tour.hidden = false; document.title = 'The Tour · Platform Studio'; trip = window.PSTour.mount(tour, { base: B, name: o.name, exit() { location.hash = ''; } }); setTimeout(() => { if (view === 'tour') home.hidden = true; }, 700); }
       else if (D[id]) { last = id; inside(id, item); document.title = ROOMS[id].t + ' · Platform Studio'; }
-      else { view = ''; inn.hidden = true; home.hidden = false; document.title = 'Platform Studio'; if (busy) reset(); fit(); if (begun && from) { const a = $((root.classList.contains('pss-narrow') ? '.pss-card' : '.pss-room') + `[data-k="${from}"]`); if (a) a.focus({ preventScroll: false }); } }
+      else { view = ''; inn.hidden = true; prod.hidden = true; if (shelf) shelf.close(); home.hidden = false; document.title = 'Platform Studio'; if (busy) reset(); fit(); if (begun && from) { const a = $((root.classList.contains('pss-narrow') ? '.pss-card' : '.pss-room') + `[data-k="${from}"]`); if (a) a.focus({ preventScroll: false }); } }
       begun = true;
     }
     addEventListener('hashchange', route); route();
@@ -189,7 +188,7 @@
     box.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = res.querySelector('a'); if (a) a.click(); } });
     dlg.querySelector('button').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
     res.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); dlg.close(); if (location.hash === a.getAttribute('href')) route(); else location.hash = a.getAttribute('href'); });
-    return { destroy() { if (trip) trip.destroy(); ro.disconnect(); removeEventListener('hashchange', route); removeEventListener('pageshow', shown); root.innerHTML = ''; } };
+    return { destroy() { if (trip) trip.destroy(); if (shelf) shelf.destroy(); ro.disconnect(); removeEventListener('hashchange', route); removeEventListener('pageshow', shown); root.innerHTML = ''; } };
   }
   window.PSStudio = { mount };
 })();

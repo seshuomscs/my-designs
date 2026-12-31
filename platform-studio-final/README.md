@@ -1,6 +1,6 @@
 # Platform Studio
 
-The studio home (a two-floor building with a room for each part), the Products and Systems rooms, and the payment tour. One page for a Python web app. No build step, no React, and nothing is loaded from the internet.
+The studio home (a two-floor building with a room for each part), the Product Studio, the Systems room and the payment tour. One page for a Python web app. No build step, no React, and nothing is loaded from the internet.
 
 ## See it now, without Python
 1. On the main page of this repository choose **Code**, then **Download ZIP**, and unzip it.
@@ -15,7 +15,7 @@ The tour has sound. It is best with headphones.
 
 To try it first, run `pip install flask`, then `python example_app.py`, and open `http://localhost:8000/platform-studio`.
 
-**Updating from an earlier copy?** After replacing the folder, refresh once with Ctrl+F5, so the browser does not keep the old home page.
+**Updating from an earlier copy?** Replace both the folder and the template, because the template now loads the Product Studio files. Then refresh once with Ctrl+F5, so the browser does not keep the old home page.
 
 **Not Flask?** Change one line at the top of the template.
 - FastAPI: `{% set studio = url_for('static', path='platform-studio') %}`
@@ -36,19 +36,25 @@ If your app sends `X-Frame-Options` or `frame-ancestors`, it must allow your own
 ## Change the content
 Everything is in `static/platform-studio`.
 
+**Link the products to your developer portal:** put its web address in `portal` in `settings.js`. It is empty here, so the links are not shown.
+
 | File | What it is |
 |---|---|
-| `data.js` | Every product and system shown in the rooms |
+| `products/products.js` | Every product in the Product Studio: its words, steps, regions |
+| `products/stories.js` | The business stories, step by step |
+| `products/explorer.js`, `products/explorer.css` | The Product Studio pages and how they look. The six groups are at the top |
+| `products/pics/` | The devices picture and one picture per story |
+| `data.js` | The systems shown in the Systems room |
 | `tour.js` | The tour. The words of the eight steps are at the top |
 | `tour-film.js` | When each word appears in the film, and the height of the jet |
 | `studio.js`, `studio.css` | The home page, the rooms and search |
 | `tour.css`, `page.css`, `start.js` | How the tour looks, and the few lines that start the page |
-| `settings.js` | The visitor's name when Python does not send one |
+| `settings.js` | The visitor's name when Python does not send one, and your portal address |
 | `img/`, `film/`, `fonts/` | Pictures, films and fonts |
 
 ## For a security review
 - No third-party code. Fonts: Newsreader and Instrument Sans (SIL OFL), licences in `static/platform-studio/licenses`.
 - No network calls, cookies or tracking. The sound is made in the browser.
-- Browser storage: one small note, `pss-seen`, that this browser has opened the page before, so the lights-on opening plays only on the first visit. Nothing about the person.
+- Browser storage: two small notes. `pss-seen` says this browser has opened the page before, so the lights-on opening plays only on the first visit. `ps-story` is a counter, so the Product Studio shows a different story each time. Nothing about the person.
 - Content Security Policy: tested with `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; font-src 'self'`. No inline scripts and no `eval`.
 - The products, systems and the payment are examples, not live data.
